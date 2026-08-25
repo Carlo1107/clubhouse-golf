@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Clubhouse — Golf Trip</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+:root{
+  --green:#0E4D34;--green-deep:#0A3826;--cream:#EFE7D2;--paper:#FBF8EE;--ink:#211E16;--muted:#776F5C;
+  --gold:#C8A02A;--red:#B23A2E;--pos:#2E7D4F;
+  --line:rgba(33,30,22,.12);--line2:rgba(33,30,22,.2);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{font-family:'Inter',system-ui,sans-serif;color:var(--ink);
+  background:radial-gradient(120% 80% at 50% -10%,#14694a 0%,#0c4632 45%,#093525 100%);
+  min-height:100vh;min-height:100dvh;display:flex;justify-content:center;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+input,textarea,select{font-family:inherit;color:var(--ink);}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+.app{width:100%;max-width:540px;background:var(--cream);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;position:relative;box-shadow:0 0 60px rgba(0,0,0,.45);}
+@media(min-width:560px){.app{min-height:92vh;margin:4vh 0;border-radius:18px;overflow:hidden;}}
+.head{padding:18px 18px 14px;background:var(--cream);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.head .eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);font-weight:600;}
+.head .trip{font-family:'Bebas Neue',sans-serif;font-size:30px;line-height:.95;letter-spacing:.02em;margin-top:2px;display:flex;align-items:center;gap:8px;}
+.head .trip button{font-size:13px;color:var(--muted);opacity:.7;}
+.main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 16px 96px;}
+.nav{position:sticky;bottom:0;z-index:20;display:flex;background:var(--green-deep);border-top:3px solid var(--gold);}
+.nav button{flex:1;padding:11px 4px 13px;color:#cde3d6;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;}
+.nav button .ic{font-size:19px;line-height:1;}
+.nav button.on{color:#fff;}
+.nav button.on .ic{filter:drop-shadow(0 0 6px rgba(200,160,42,.8));}
+
+/* shared */
+.section-label{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.04em;margin:4px 2px 12px;display:flex;align-items:center;justify-content:space-between;}
+.btn{background:var(--green);color:#fff;padding:12px 16px;border-radius:11px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:8px;justify-content:center;}
+.btn:active{transform:translateY(1px);}
+.btn.full{width:100%;}
+.btn.ghost{background:transparent;color:var(--green);border:1.5px solid var(--green);}
+.btn.gold{background:var(--gold);color:#2a2410;}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:9px;}
+.btn.danger{background:transparent;color:var(--red);border:1.5px solid var(--red);}
+.empty{text-align:center;padding:46px 22px;color:var(--muted);border:1.6px dashed var(--line2);border-radius:16px;margin-top:8px;background:var(--paper);}
+.empty .big{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--ink);margin-bottom:6px;letter-spacing:.03em;}
+.field{margin-bottom:12px;}
+.field label{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:5px;}
+.input{width:100%;padding:11px 12px;border:1.4px solid var(--line2);border-radius:10px;background:var(--paper);font-size:15px;}
+textarea.input{resize:vertical;min-height:64px;}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;}
+.chip{padding:6px 11px;border-radius:999px;font-size:12px;font-weight:600;border:1.4px solid var(--line2);background:var(--paper);color:var(--muted);}
+.chip.on{background:var(--green);color:#fff;border-color:var(--green);}
+.chip.live{background:rgba(46,125,79,.14);color:var(--pos);border-color:transparent;}
+.chip.final{background:rgba(33,30,22,.08);color:var(--muted);border-color:transparent;}
+.chip.mp{background:rgba(200,160,42,.15);color:#7a5e0d;border-color:rgba(200,160,42,.3);font-size:11px;}
+.money.pos{color:var(--pos);}.money.neg{color:var(--red);}.money.flat{color:var(--muted);}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+
+/* handicap calculator card */
+.hcp-card{background:var(--green-deep);color:#eafff2;border-radius:14px;padding:14px;margin-bottom:14px;}
+.hcp-card .hcp-title{font-family:'Bebas Neue';font-size:19px;letter-spacing:.05em;color:#9fc7b1;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.hcp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.hcp-player-row{background:rgba(255,255,255,.07);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;}
+.hcp-player-row .hcp-nm{font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hcp-player-row .hcp-idx{font-size:11px;color:#9fc7b1;}
+.hcp-player-row .hcp-ch{font-family:'Bebas Neue';font-size:24px;letter-spacing:.03em;color:var(--gold);line-height:1;}
+.hcp-player-row .hcp-ch small{font-family:'Inter';font-size:10px;letter-spacing:.1em;color:#9fc7b1;font-weight:600;margin-left:4px;}
+.hcp-note{font-size:11px;color:#9fc7b1;margin-top:10px;line-height:1.45;}
+
+/* Ryder Cup scoreboard */
+.rc-wrap{border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.28);margin-bottom:14px;}
+.rc-rail{height:10px;background:repeating-linear-gradient(90deg,#1a3a8f 0 14px,#152e78 14px 28px);border-bottom:2px solid rgba(0,0,0,.25);}
+.rc-head{background:#0f1f5c;color:#e8eeff;padding:12px 16px 10px;display:flex;align-items:center;justify-content:space-between;}
+.rc-head .rc-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.06em;line-height:1;}
+.rc-head .rc-sub{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#8899cc;margin-top:1px;}
+.rc-body{background:#111e54;padding:14px 16px;}
+.rc-teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;}
+.rc-team{display:flex;flex-direction:column;}
+.rc-team.t2{text-align:right;align-items:flex-end;}
+.rc-team .t-name{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:.06em;color:#c8d8ff;}
+.rc-team .t-pts{font-family:'Bebas Neue',sans-serif;font-size:52px;letter-spacing:.02em;line-height:.95;}
+.rc-team .t-pts.winning{color:var(--gold);}
+.rc-team .t-pts.losing{color:#8899cc;}
+.rc-team .t-pts.level{color:#c8d8ff;}
+.rc-team .t-rec{font-size:11px;color:#8899cc;letter-spacing:.08em;margin-top:3px;}
+.rc-vs{font-family:'Bebas Neue',sans-serif;font-size:22px;color:#4a5a99;letter-spacing:.06em;text-align:center;}
+.rc-bar-wrap{margin-top:12px;background:rgba(255,255,255,.08);border-radius:999px;height:10px;overflow:hidden;}
+.rc-bar-inner{height:100%;border-radius:999px;transition:width .4s ease;background:linear-gradient(90deg,var(--gold),#e8b830);}
+.rc-bar-inner.t2{background:linear-gradient(90deg,#6688dd,#8aaaf0);margin-left:auto;}
+.rc-status{text-align:center;margin-top:10px;font-family:'Bebas Neue',sans-serif;font-size:19px;letter-spacing:.06em;}
+.rc-status.lead1{color:var(--gold);}
+.rc-status.lead2{color:#8aaaf0;}
+.rc-status.level{color:#8899cc;}
+.rc-avail{font-size:11px;color:#8899cc;text-align:center;margin-top:4px;letter-spacing:.06em;}
+
+/* board */
+.board{border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.28);margin-bottom:14px;}
+.board-rail{height:14px;background:repeating-linear-gradient(90deg,#8a663b 0 14px,#754f2c 14px 28px);border-bottom:2px solid rgba(0,0,0,.25);}
+.board-head{background:var(--green-deep);color:#eafff2;padding:14px 16px 12px;display:flex;align-items:flex-end;justify-content:space-between;}
+.board-head .ttl{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:.06em;line-height:.9;}
+.board-head .sub{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9fc7b1;}
+.sortbar{display:flex;gap:6px;padding:10px 12px;background:var(--green);}
+.sortbar .schip{flex:1;text-align:center;padding:7px;border-radius:8px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:#bfe0cd;}
+.sortbar .schip.on{background:var(--gold);color:#2a2410;}
+.brow{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:12px;padding:13px 16px;background:var(--green);border-top:1px solid rgba(255,255,255,.07);color:#f3fff8;}
+.brow:nth-child(odd){background:#0d4631;}
+.brow.lead{background:linear-gradient(90deg,#11583c,#0f4f36);}
+.brow .rk{font-family:'Bebas Neue',sans-serif;font-size:24px;color:#8fb6a1;text-align:center;}
+.brow.lead .rk{color:var(--gold);}
+.brow .nm{font-weight:600;font-size:16px;display:flex;align-items:center;gap:7px;min-width:0;}
+.brow .nm .pin{color:var(--gold);}
+.brow .nm small{display:block;font-weight:400;font-size:11.5px;color:#9fc7b1;letter-spacing:.02em;margin-top:1px;}
+.brow .val{font-family:'Space Mono',monospace;font-size:20px;font-weight:700;text-align:right;}
+.brow .val.pos{color:#7ee0a6;}.brow .val.neg{color:#ff9d8e;}.brow .val.flat{color:#bcd8c8;}
+.brow .ff{font-size:11px;color:var(--gold);}
+
+/* match cards */
+.mcard{display:block;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:11px;}
+.mcard:active{transform:scale(.995);}
+.mcard .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+.mcard .mn{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.03em;line-height:1;}
+.mcard .meta{font-size:12.5px;color:var(--muted);margin-top:5px;}
+.mcard .res{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;display:flex;justify-content:space-between;align-items:center;}
+.mcard .ld{font-weight:600;}.mcard .ld .pin{color:var(--gold);}
+
+/* match detail */
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-weight:600;font-size:13px;margin-bottom:10px;}
+.dh{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:.03em;line-height:1;}
+.dmeta{color:var(--muted);font-size:13px;margin:4px 0 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+
+/* stroke play result bar */
+.resbar{background:var(--green);color:#eafff2;border-radius:13px;padding:13px 15px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;}
+.resbar .lab{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:#9fc7b1;}
+.resbar .who{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:.03em;line-height:1;margin-top:2px;display:flex;align-items:center;gap:8px;}
+.resbar .who .pin{color:var(--gold);}
+.resbar .net{font-family:'Space Mono',monospace;font-size:22px;font-weight:700;text-align:right;}
+.resbar .net small{display:block;font-size:10px;color:#9fc7b1;font-family:'Inter';letter-spacing:.1em;}
+
+/* match play status bar */
+.mp-bar{border-radius:13px;padding:13px 15px;margin-bottom:10px;color:#eafff2;}
+.mp-bar.live{background:linear-gradient(90deg,#0f5230,#0d4829);}
+.mp-bar.as{background:linear-gradient(90deg,#3d360e,#2e2909);}
+.mp-bar.done{background:linear-gradient(90deg,#0a3d24,#083019);}
+.mp-bar .mp-matchup{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:#9fc7b1;margin-bottom:4px;}
+.mp-status{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:.04em;line-height:1;}
+.mp-status.gold{color:var(--gold);}
+.mp-status.dim{color:#b8af88;}
+.mp-holes{font-family:'Space Mono';font-weight:700;font-size:20px;color:var(--gold);text-align:right;}
+
+/* match play quick pair card */
+.mp-pair-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;}
+.mp-pair-card .mpp-title{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:10px;}
+.mp-result-btns{display:flex;align-items:stretch;gap:6px;}
+.mp-result-btns .pb{flex:1;padding:13px 8px;border-radius:10px;font-weight:700;font-size:14px;text-align:center;border:1.5px solid var(--line2);background:var(--paper);color:var(--muted);line-height:1.3;}
+.mp-result-btns .pb.won{background:var(--green);color:#fff;border-color:var(--green);}
+.mp-result-btns .hb{padding:10px 8px;border-radius:10px;font-weight:700;font-size:12px;text-align:center;border:1.5px solid var(--line2);background:var(--paper);color:var(--muted);white-space:nowrap;}
+.mp-result-btns .hb.on{background:var(--gold);color:#2a2410;border-color:var(--gold);}
+.mp-badge{font-family:'Bebas Neue';font-size:22px;letter-spacing:.04em;padding:5px 14px;border-radius:9px;display:inline-block;margin-top:2px;}
+.mp-badge.win{background:rgba(46,125,79,.15);color:#1a5c30;}
+.mp-badge.hal{background:rgba(33,30,22,.08);color:var(--muted);}
+.strokes-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(200,160,42,.15);color:#7a5e0d;border-radius:7px;padding:3px 9px;font-size:12px;font-weight:700;margin-top:7px;}
+
+/* scorecard */
+.sc-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:13px;background:var(--paper);margin-bottom:14px;}
+table.sc{border-collapse:collapse;width:100%;font-size:13px;}
+table.sc th,table.sc td{padding:0;text-align:center;border-right:1px solid var(--line);border-bottom:1px solid var(--line);}
+table.sc thead th{background:var(--green-deep);color:#dff3e8;font-family:'Bebas Neue';font-weight:400;letter-spacing:.05em;font-size:15px;height:34px;padding:0 4px;}
+table.sc .pn{position:sticky;left:0;z-index:3;background:var(--paper);text-align:left;padding:0 10px;font-weight:600;min-width:90px;box-shadow:1px 0 0 var(--line);}
+table.sc thead .pn{background:var(--green-deep);color:#dff3e8;z-index:4;}
+table.sc .seg{background:#f0ead7;}
+table.sc .parrow td{background:#f4eedc;color:var(--muted);height:30px;}
+table.sc .parrow .pn{background:#f4eedc;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
+.cellinput{width:42px;height:42px;border:none;background:transparent;text-align:center;font-family:'Space Mono',monospace;font-size:15px;font-weight:700;color:var(--ink);padding:0;}
+.parinput{width:40px;height:28px;border:none;background:transparent;text-align:center;font-family:'Space Mono';font-size:13px;color:var(--muted);}
+.cellinput::-webkit-outer-spin-button,.cellinput::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+.cellinput[type=number]{-moz-appearance:textfield;}
+table.sc td.tot{background:#ece4cf;font-family:'Space Mono';font-weight:700;min-width:46px;}
+table.sc td.net-col{background:#e6dcc2;font-family:'Space Mono';font-weight:700;min-width:46px;}
+table.sc td.topar{font-family:'Space Mono';font-size:11px;min-width:40px;}
+.topar.under{color:var(--red);}.topar.over{color:var(--ink);}.topar.even{color:var(--muted);}
+.hcpinput{width:40px;height:42px;border:none;background:#efe7d0;text-align:center;font-family:'Space Mono';font-size:14px;color:var(--ink);}
+table.sc tbody tr.lead .pn{color:var(--green);}
+table.sc tbody tr.lead .pn::after{content:" ⛳";font-size:11px;}
+.mprow td{height:28px;font-family:'Space Mono';font-size:11px;font-weight:700;}
+.mprow .pn{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-family:'Inter';font-weight:600;}
+td.mph-w{background:rgba(46,125,79,.2);color:#1a5c30;font-size:13px;}
+td.mph-l{background:rgba(178,58,46,.12);color:#8b2c22;font-size:13px;}
+td.mph-h{background:rgba(33,30,22,.06);color:var(--muted);font-size:12px;}
+td.mph-run{background:var(--green-deep);color:var(--gold);font-family:'Bebas Neue';font-size:15px;letter-spacing:.04em;}
+
+/* quick entry */
+.qrow{display:grid;grid-template-columns:1fr 76px 64px 64px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);}
+.qrow.head{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;border-bottom:1.5px solid var(--line2);}
+.qrow .qn{font-weight:600;display:flex;align-items:center;gap:6px;}
+.qin{width:100%;padding:9px 6px;border:1.4px solid var(--line2);border-radius:9px;background:var(--paper);text-align:center;font-family:'Space Mono';font-weight:700;font-size:15px;}
+.qnet{text-align:center;font-family:'Space Mono';font-weight:700;font-size:16px;}
+
+/* bets */
+.bet{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--paper);}
+.bet.mp-linked{border-color:var(--gold);border-width:1.5px;}
+.bet .brow2{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+.bet .bd{font-weight:600;font-size:14.5px;}
+.bet .bsub{font-size:12px;color:var(--muted);margin-top:3px;}
+.bet .amt{font-family:'Space Mono';font-weight:700;font-size:16px;white-space:nowrap;}
+.bet .settle{margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.bet .won{margin-top:9px;font-size:13px;display:flex;justify-content:space-between;align-items:center;padding-top:9px;border-top:1px solid var(--line);}
+.bet .won b{color:var(--green);}
+select.input{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 16px) 19px,calc(100% - 11px) 19px;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px;}
+.selectline{display:flex;gap:8px;align-items:center;}
+.pchecks{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px;}
+.pchk{padding:7px 11px;border-radius:999px;border:1.4px solid var(--line2);font-size:13px;font-weight:600;color:var(--muted);background:var(--paper);}
+.pchk.on{background:var(--green);color:#fff;border-color:var(--green);}
+.betquick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+
+/* forfeit */
+.forfeit{background:repeating-linear-gradient(45deg,#fbf3e2 0 14px,#f7eed9 14px 28px);border:1.5px solid var(--gold);border-radius:13px;padding:13px;}
+.forfeit .ftitle{font-family:'Bebas Neue';font-size:20px;letter-spacing:.04em;display:flex;align-items:center;gap:7px;}
+.forfeit .done-row{display:flex;align-items:center;gap:9px;margin-top:10px;font-size:13.5px;font-weight:600;}
+.toggle{width:46px;height:27px;border-radius:999px;background:var(--line2);position:relative;transition:.18s;flex:none;}
+.toggle.on{background:var(--pos);}
+.toggle::after{content:"";position:absolute;width:21px;height:21px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.3);}
+.toggle.on::after{left:22px;}
+
+/* players */
+.prow{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;background:var(--paper);border:1px solid var(--line);border-radius:13px;margin-bottom:9px;}
+.prow .pinfo .pnm{font-weight:600;font-size:15.5px;}
+.prow .pinfo .pst{font-size:12px;color:var(--muted);margin-top:2px;}
+.prow .pacts{display:flex;gap:6px;}
+.iconbtn{width:34px;height:34px;border-radius:9px;border:1.4px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--muted);}
+
+/* modal */
+.scrim{position:fixed;inset:0;background:rgba(10,30,20,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center;padding:0;}
+@media(min-width:560px){.scrim{align-items:center;padding:20px;}}
+.sheet{width:100%;max-width:540px;background:var(--cream);border-radius:20px 20px 0 0;padding:18px 18px 24px;max-height:90vh;overflow-y:auto;}
+@media(min-width:560px){.sheet{border-radius:18px;}}
+.sheet h3{font-family:'Bebas Neue';font-size:26px;letter-spacing:.03em;margin:0 0 14px;}
+.sheet-actions{display:flex;gap:10px;margin-top:8px;}
+.hidden{display:none !important;}
+.smallnote{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.4;}
+.holepick{display:flex;gap:5px;flex-wrap:wrap;}
+.holepick .hb{width:34px;height:34px;border-radius:8px;border:1.4px solid var(--line2);font-family:'Space Mono';font-weight:700;font-size:13px;color:var(--muted);}
+.holepick .hb.on{background:var(--green);color:#fff;border-color:var(--green);}
+
+/* hcp calc in round form */
+.hcp-preview{background:var(--green-deep);border-radius:12px;padding:12px 14px;margin-top:4px;}
+.hcp-preview .hp-title{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#9fc7b1;font-weight:600;margin-bottom:8px;}
+.hcp-preview .hp-rows{display:flex;flex-direction:column;gap:6px;}
+.hcp-preview .hp-row{display:flex;justify-content:space-between;align-items:center;color:#eafff2;font-size:13px;}
+.hcp-preview .hp-row .hp-nm{font-weight:600;}
+.hcp-preview .hp-row .hp-ch{font-family:'Bebas Neue';font-size:20px;color:var(--gold);letter-spacing:.03em;}
+.hcp-preview .hp-row .hp-ch small{font-family:'Inter';font-size:10px;color:#9fc7b1;letter-spacing:.1em;margin-left:3px;}
+.warn{background:rgba(200,160,42,.12);border:1.2px solid rgba(200,160,42,.35);border-radius:10px;padding:10px 12px;font-size:12px;color:#7a5e0d;margin-top:8px;line-height:1.45;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="head">
+    <div>
+      <div class="eyebrow">The Clubhouse</div>
+      <div class="trip"><span>⛳</span><span id="tripName">My Golf Trip</span><button id="editTrip">✎</button></div>
+    </div>
+    <div id="headStat" style="text-align:right"></div>
+  </div>
+  <div class="main" id="main"></div>
+  <nav class="nav">
+    <button data-view="board" class="on"><span class="ic">🏆</span>Leaderboard</button>
+    <button data-view="matches"><span class="ic">🏌️</span>Rounds</button>
+    <button data-view="players"><span class="ic">👥</span>Players</button>
+  </nav>
+</div>
+<div id="modalRoot"></div>
+<script type="module">
+/* ── Firebase setup ── */
+import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import{getDatabase,ref,onValue,set,get}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
+
+const firebaseConfig={
+  apiKey:"AIzaSyCNhbm1Mtren1mrCHYNnpXxDFp69gqj5NE",
+  authDomain:"clubhouse-golf-1bd2e.firebaseapp.com",
+  databaseURL:"https://clubhouse-golf-1bd2e-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId:"clubhouse-golf-1bd2e",
+  storageBucket:"clubhouse-golf-1bd2e.firebasestorage.app",
+  messagingSenderId:"338112979087",
+  appId:"1:338112979087:web:155acf183d90da769390fa"
+};
+const fbApp=initializeApp(firebaseConfig);
+const db=getDatabase(fbApp);
+const dbRef=ref(db,'clubhouse');
+
+const KEY='golftrip:v3';
+let state=null,memFallback=null,view='board',currentMatch=null,sortBy='mp',saveTimer=null;
+let firebaseReady=false;
+
+function uid(){return Math.random().toString(36).slice(2,9);}
+function fresh(){return{tripName:'My Golf Trip',players:[],matches:[]};}
+
+async function loadState(){return memFallback||fresh();}
+
+function persist(){
+  memFallback=state;
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{
+    try{set(dbRef,JSON.parse(JSON.stringify(state)));}catch(e){console.warn('Firebase write failed',e);}
+  },400);
+}
+
+// Listen for real-time changes from any device
+function startRealtimeSync(){
+  onValue(dbRef,(snapshot)=>{
+    const data=snapshot.val();
+    if(data){
+      // Only update if data differs from what we just saved (avoid re-render loops)
+      const incoming=JSON.stringify(data);
+      const current=JSON.stringify(state);
+      if(incoming!==current){
+        state=data;
+        memFallback=data;
+        render();
+      }
+    }
+  });
+}
+const $=(s,ctx=document)=>ctx.querySelector(s);
+const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;};
+function money(n){const v=Math.round(n*100)/100;return(v<0?'−':'')+'£'+Math.abs(v).toFixed(v%1===0?0:2);}
+function pname(id){const p=state.players.find(p=>p.id===id);return p?p.name:'?';}
+function esc(s){return(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function isMP(m){return m.format==='matchplay';}
+function holes(m){return m.holeCount||18;}
+
+/* ══ HANDICAP ENGINE ══
+   Course Handicap = round( HI × (Slope/113) + (CourseRating - Par) )
+   Match play strokes = |CH1 - CH2| × 0.85 (WHS match play allowance), distributed by SI
+*/
+function courseHcp(hcpIndex, slope, rating, par){
+  if(hcpIndex==null||isNaN(+hcpIndex))return null;
+  const ch=Math.round(+hcpIndex*(+(slope||113)/113)+(+(rating||72)-(+(par||72))));
+  return ch;
+}
+function mpAllowance(ch1, ch2){
+  // WHS: lower CH player plays off 0, higher gets (diff × 85%) strokes, rounded
+  if(ch1==null||ch2==null)return{s1:0,s2:0};
+  const diff=ch1-ch2;
+  if(diff===0)return{s1:0,s2:0};
+  const strokes=Math.round(Math.abs(diff)*0.85);
+  return diff>0?{s1:strokes,s2:0}:{s1:0,s2:strokes};
+}
+function getPlayerCH(m, pid){
+  // Use per-round override first, then compute from HI + course data
+  if(m.chOverride&&m.chOverride[pid]!=null)return +m.chOverride[pid];
+  const p=state.players.find(x=>x.id===pid);
+  if(!p||p.hcpIndex==null||p.hcpIndex==='')return null;
+  return courseHcp(p.hcpIndex, m.slope, m.courseRating, m.par36||72);
+}
+
+/* ── Stroke play calcs ── */
+function pTotal(m,pid){
+  if(m.quickEntry){const t=m.quick&&m.quick[pid];return(t===''||t==null)?null:+t;}
+  const a=(m.scores&&m.scores[pid])||[];let s=0,any=false;
+  for(let i=0;i<holes(m);i++){const v=a[i];if(v!=null&&v!==''){s+=+v;any=true;}}return any?s:null;
+}
+function pHcp(m,pid){
+  // For stroke play, use course handicap directly
+  const ch=getPlayerCH(m,pid);
+  if(ch!=null)return ch;
+  const h=m.hcp&&m.hcp[pid];return(h===''||h==null)?0:+h;
+}
+function pNet(m,pid){const t=pTotal(m,pid);return t==null?null:t-pHcp(m,pid);}
+function parTot(m){if(!m.par)return null;let s=0,any=false;for(let i=0;i<holes(m);i++){const v=m.par[i];if(v!=null&&v!==''){s+=+v;any=true;}}return any?s:null;}
+function pToPar(m,pid){
+  if(m.quickEntry||!m.par)return null;
+  const a=(m.scores&&m.scores[pid])||[];let sc=0,pr=0,any=false;
+  for(let i=0;i<holes(m);i++){const v=a[i],p=m.par[i];if(v!=null&&v!==''&&p!=null&&p!==''){sc+=+v;pr+=+p;any=true;}}
+  return any?(sc-pr):null;
+}
+function strokeLeader(m){
+  let best=null,leader=null,tie=false;
+  m.playerIds.forEach(pid=>{const n=pNet(m,pid);if(n==null)return;if(best==null||n<best){best=n;leader=pid;tie=false;}else if(n===best)tie=true;});
+  return{leader,net:best,tie};
+}
+
+/* ── Match play calcs ── */
+function mpKey(a,b){return[a,b].sort().join(':');}
+function getPairs(m){return m.pairs||[];}
+
+function mpStatus(m,p1,p2){
+  const h=holes(m),s1=(m.scores&&m.scores[p1])||[],s2=(m.scores&&m.scores[p2])||[];
+  const ch1=getPlayerCH(m,p1),ch2=getPlayerCH(m,p2);
+  const allow=mpAllowance(ch1,ch2);
+  const str1=allow.s1,str2=allow.s2; // strokes received
+  const si=m.si||Array.from({length:h},(_,i)=>i+1);
+  let up=0,played=0;const holeRes=[];
+  for(let i=0;i<h;i++){
+    const v1=s1[i],v2=s2[i];
+    if(v1==null||v1===''||v2==null||v2===''){holeRes.push(null);continue;}
+    played++;
+    // a player gets a stroke on this hole if their allocated strokes >= SI rank
+    const g1=+v1-((str1>0&&si[i]<=str1)?1:0);
+    const g2=+v2-((str2>0&&si[i]<=str2)?1:0);
+    if(g1<g2){up++;holeRes.push('p1');}else if(g2<g1){up--;holeRes.push('p2');}else holeRes.push('h');
+  }
+  const rem=h-played,finished=played===h||Math.abs(up)>rem,dormie=!finished&&rem>0&&Math.abs(up)===rem;
+  let winner=null;
+  if(Math.abs(up)>rem)winner=up>0?p1:p2;
+  else if(played===h)winner=up>0?p1:(up<0?p2:'halved');
+  return{up,played,rem,holeRes,finished,dormie,winner,p1,p2,str1,str2,ch1,ch2};
+}
+
+function mpLabel(st,short){
+  const{up,played,rem,dormie,winner,p1,p2}=st;
+  if(played===0)return`${esc(pname(p1))} vs ${esc(pname(p2))}`;
+  if(winner==='halved')return'Halved';
+  if(winner){const mn=Math.abs(up);return`<span class="pin">⛳</span> ${esc(pname(winner))} wins ${mn}&${rem===0?0:rem}`;}
+  if(up===0)return`All Square${!short&&rem>0?' ('+rem+' to play)':''}`;
+  const ldr=up>0?p1:p2,n=Math.abs(up);
+  return`<span class="pin">⛳</span> ${esc(pname(ldr))} ${n} UP${dormie?' (Dormie)':(!short&&rem>0?' ('+rem+' to play)':'')}`;
+}
+
+/* ── Standings ── */
+function standings(){
+  const map={};
+  state.players.forEach(p=>map[p.id]={id:p.id,name:p.name,mp:0,money:0,wins:0,halves:0,losses:0,rounds:0,ff:0});
+  state.matches.forEach(m=>{
+    (m.bets||[]).forEach(b=>{const pay=betPayout(b);Object.keys(pay).forEach(pid=>{if(map[pid])map[pid].money+=pay[pid];});});
+    if(m.forfeit&&m.forfeit.text&&m.forfeit.assignee&&!m.forfeit.done&&map[m.forfeit.assignee])map[m.forfeit.assignee].ff++;
+    if(isMP(m)){
+      getPairs(m).forEach(({p1,p2})=>{
+        let winner=null;
+        if(m.quickEntry){const r=(m.mpResults||{})[mpKey(p1,p2)];if(r)winner=r.winner;}
+        else{const st=mpStatus(m,p1,p2);if(st.finished)winner=st.winner;}
+        if(!winner)return;
+        if(winner==='halved'){[p1,p2].forEach(pid=>{if(map[pid]){map[pid].mp+=.5;map[pid].halves++;map[pid].rounds++;}});}
+        else{const loser=winner===p1?p2:p1;if(map[winner]){map[winner].mp+=1;map[winner].wins++;map[winner].rounds++;}if(map[loser]){map[loser].losses++;map[loser].rounds++;}}
+      });
+    }else{
+      const ld=strokeLeader(m);
+      m.playerIds.forEach(pid=>{if(pNet(m,pid)!=null&&map[pid])map[pid].rounds++;});
+      if(ld.leader&&!ld.tie&&map[ld.leader])map[ld.leader].wins++;
+    }
+  });
+  return Object.values(map);
+}
+function betPayout(b){
+  const out={};if(!b.winner||b.winner==='push'||!b.amount)return out;
+  const parts=b.participants||[];if(!parts.includes(b.winner))return out;
+  const losers=parts.filter(p=>p!==b.winner);
+  out[b.winner]=(out[b.winner]||0)+b.amount*losers.length;
+  losers.forEach(l=>out[l]=(out[l]||0)-b.amount);
+  return out;
+}
+
+/* ── Team definitions ── */
+const TEAM1_IDS=['p-liam','p-ferdiq','p-mark','p-baz','p-oisin','p-heggzy','p-carlo','p-ciaran'];
+const TEAM2_IDS=['p-kyle','p-monzo','p-paul','p-mcateer','p-caolan','p-ryan','p-fi','p-christy'];
+
+function teamStandings(){
+  const rows=standings();
+  let t1={pts:0,wins:0,halves:0,losses:0}, t2={pts:0,wins:0,halves:0,losses:0};
+  rows.forEach(r=>{
+    if(TEAM1_IDS.includes(r.id)){t1.pts+=r.mp;t1.wins+=r.wins;t1.halves+=r.halves;t1.losses+=r.losses;}
+    else if(TEAM2_IDS.includes(r.id)){t2.pts+=r.mp;t2.wins+=r.wins;t2.halves+=r.halves;t2.losses+=r.losses;}
+  });
+  return{t1,t2};
+}
+
+function renderRyderCup(main){
+  const {t1,t2}=teamStandings();
+  const total=t1.pts+t2.pts||1;
+  const t1pct=Math.round((t1.pts/total)*100);
+  const diff=Math.abs(t1.pts-t2.pts);
+  const halfPts=Math.round(diff*2)/2; // keep .5 precision
+
+  let statusTxt='', statusCls='level';
+  if(t1.pts>t2.pts){statusTxt=`Team 1 lead by ${halfPts} point${halfPts!==1?'s':''}`;statusCls='lead1';}
+  else if(t2.pts>t1.pts){statusTxt=`Team 2 lead by ${halfPts} point${halfPts!==1?'s':''}`;statusCls='lead2';}
+  else if(t1.pts===0&&t2.pts===0){statusTxt='No matches played yet';statusCls='level';}
+  else{statusTxt='All Square';statusCls='level';}
+
+  const t1cls=t1.pts>t2.pts?'winning':t1.pts<t2.pts?'losing':'level';
+  const t2cls=t2.pts>t1.pts?'winning':t2.pts<t1.pts?'losing':'level';
+
+  // total available points = pairs × days played (each pair = 1 point max)
+  const played=state.matches.filter(m=>isMP(m)&&getPairs(m).some(({p1,p2})=>(m.mpResults||{})[mpKey(p1,p2)])).length;
+  const totalPairs=state.matches.filter(isMP).reduce((s,m)=>s+getPairs(m).length,0);
+
+  const wrap=el('div','rc-wrap');
+  wrap.appendChild(el('div','rc-rail'));
+  const head=el('div','rc-head');
+  head.innerHTML=`<div><div class="rc-title">🏆 The Trophy</div><div class="rc-sub">Team standings — Ryder Cup format</div></div>
+    <div style="text-align:right;color:#8899cc;font-size:11px;letter-spacing:.08em">POINTS<br><span style="font-family:'Bebas Neue';font-size:22px;color:#c8d8ff;letter-spacing:.04em">${(t1.pts+t2.pts).toFixed(1)}<span style="font-size:13px"> / ${totalPairs}</span></span></div>`;
+  wrap.appendChild(head);
+
+  const body=el('div','rc-body');
+  body.innerHTML=`
+    <div class="rc-teams">
+      <div class="rc-team t1">
+        <div class="t-name">Team 1</div>
+        <div class="t-pts ${t1cls}">${t1.pts % 1===0?t1.pts:t1.pts.toFixed(1)}</div>
+        <div class="t-rec">${t1.wins}W · ${t1.halves}H · ${t1.losses}L</div>
+      </div>
+      <div class="rc-vs">VS</div>
+      <div class="rc-team t2">
+        <div class="t-name">Team 2</div>
+        <div class="t-pts ${t2cls}">${t2.pts % 1===0?t2.pts:t2.pts.toFixed(1)}</div>
+        <div class="t-rec">${t2.wins}W · ${t2.halves}H · ${t2.losses}L</div>
+      </div>
+    </div>
+    <div class="rc-bar-wrap">
+      <div class="rc-bar-inner" style="width:${t1pct}%"></div>
+    </div>
+    <div class="rc-status ${statusCls}">${statusTxt}</div>
+    <div class="rc-avail">Liam · Ferdiq · Mark · Baz · Oisin · Heggzy · Carlo · Ciaran<br>vs<br>Kyle · Monzo · Paul · McAteer · Caolan · Ryan · Fi · Christy</div>`;
+  wrap.appendChild(body);
+  main.appendChild(wrap);
+}
+
+/* ══ RENDER ══ */
+function render(){
+  $('#tripName').textContent=state.tripName;
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.view===view&&!currentMatch));
+  const hs=$('#headStat');hs.innerHTML='';
+  if(state.players.length){
+    const mpR=state.matches.filter(isMP).length;
+    hs.innerHTML=`<div class="eyebrow">MP Rounds</div><div style="font-family:'Bebas Neue';font-size:26px;line-height:.9;margin-top:2px">${mpR}<span style="font-size:13px;color:var(--muted)"> /6</span></div>`;
+  }
+  const main=$('#main');main.innerHTML='';
+  if(currentMatch){renderMatch(main);return;}
+  if(view==='board')renderBoard(main);
+  else if(view==='matches')renderMatches(main);
+  else renderPlayers(main);
+}
+
+/* ── Board ── */
+function renderBoard(main){
+  if(!state.players.length){main.appendChild(emptyState('No players yet','Add the crew to start.','Add players',()=>{view='players';render();}));return;}
+  renderRyderCup(main);
+  let rows=standings();
+  if(sortBy==='mp')rows.sort((a,b)=>b.mp-a.mp||b.money-a.money);
+  else if(sortBy==='money')rows.sort((a,b)=>b.money-a.money||b.mp-a.mp);
+  else rows.sort((a,b)=>b.wins-a.wins||b.mp-a.mp);
+  const board=el('div','board');
+  board.appendChild(el('div','board-rail'));
+  const bh=el('div','board-head');
+  const mpR=state.matches.filter(isMP).length;
+  bh.innerHTML=`<div><div class="ttl">Individual</div><div class="sub">${esc(state.tripName)}</div></div>
+    <div style="text-align:right"><div class="sub">MP Rounds</div><div style="font-family:'Bebas Neue';font-size:26px;line-height:.9">${mpR}<span style="font-size:13px;color:#9fc7b1"> /6</span></div></div>`;
+  board.appendChild(bh);
+  const sb=el('div','sortbar');
+  [['mp','MP Points'],['money','Money'],['wins','Wins']].forEach(([k,lab])=>{
+    const c=el('button','schip'+(sortBy===k?' on':''),lab);c.onclick=()=>{sortBy=k;render();};sb.appendChild(c);
+  });
+  board.appendChild(sb);
+  rows.forEach((r,i)=>{
+    const lead=i===0&&(r.mp>0||r.money!==0||r.rounds>0);
+    const row=el('div','brow'+(lead?' lead':''));
+    const mcls=r.money>0?'pos':r.money<0?'neg':'flat';
+    const sub=`${r.mp}pts · ${r.wins}W ${r.halves}H ${r.losses}L${r.money!==0?' · '+money(r.money):''}`;
+    const ff=r.ff?`<span class="ff">⚑ ${r.ff} forfeit${r.ff>1?'s':''}</span>`:'';
+    let val;
+    if(sortBy==='money')val=`<div class="val ${mcls}">${money(r.money)}</div>`;
+    else if(sortBy==='wins')val=`<div class="val flat" style="color:#fff">${r.wins}<small style="display:block;font-size:9px;letter-spacing:.1em;color:#9fc7b1">WINS</small></div>`;
+    else val=`<div class="val flat" style="color:var(--gold)">${r.mp}<small style="display:block;font-size:9px;letter-spacing:.1em;color:#9fc7b1">PTS</small></div>`;
+    row.innerHTML=`<div class="rk">${i+1}</div>
+      <div class="nm">${lead?'<span class="pin">⛳</span>':''}<div style="min-width:0"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.name)}</div><small>${sub} ${ff}</small></div></div>${val}`;
+    board.appendChild(row);
+  });
+  main.appendChild(board);
+  main.appendChild(el('div','smallnote','Match play: 1pt per win, ½pt each for a halved match. Tap a round to score it.'));
+}
+
+/* ── Matches list ── */
+function renderMatches(main){
+  const lab=el('div','section-label','Rounds');
+  const add=el('button','btn sm gold','+ New round');add.onclick=openNewMatch;lab.appendChild(add);main.appendChild(lab);
+  if(!state.matches.length){main.appendChild(emptyState('No rounds yet','Set up your first round.','+ New round',openNewMatch));return;}
+  state.matches.forEach(m=>{
+    const c=el('button','mcard');
+    const status=m.final?'<span class="chip final">Final</span>':'<span class="chip live">Live</span>';
+    const fmt=isMP(m)?'<span class="chip mp">⚔️ Match Play</span>':'';
+    const meta=[m.course,m.date,`${m.playerIds.length} playing`,m.quickEntry?'Quick':(holes(m)+' holes')].filter(Boolean).join(' · ');
+    const pot=(m.bets||[]).reduce((s,b)=>s+(b.amount||0),0);
+    let res='';
+    if(isMP(m)){
+      const pairs=getPairs(m);
+      if(!pairs.length){res='<span style="color:var(--muted)">No pairings set</span>';}
+      else{
+        const sums=pairs.map(({p1,p2})=>{
+          if(m.quickEntry){const r=(m.mpResults||{})[mpKey(p1,p2)];return r?mpLabel({up:r.winner==='halved'?0:1,played:1,rem:0,finished:true,dormie:false,winner:r.winner,p1,p2},true):`${esc(pname(p1))} v ${esc(pname(p2))}`;}
+          return mpLabel(mpStatus(m,p1,p2),true);
+        });
+        res=`<span class="ld">${sums.join(' &nbsp;·&nbsp; ')}</span>`;
+      }
+    }else{
+      const ld=strokeLeader(m);
+      res=ld.leader?`<span class="ld">${ld.tie?'Tied':'<span class="pin">⛳</span> '+esc(pname(ld.leader))} ${ld.net!=null?' · net '+ld.net:''}</span>`:'<span style="color:var(--muted)">No scores yet</span>';
+    }
+    c.innerHTML=`<div class="top"><div><div class="mn">${esc(m.name)}</div><div class="meta">${esc(meta)}</div></div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end">${fmt}${status}</div></div>
+      <div class="res">${res}<span style="color:var(--muted);font-size:12px">${(m.bets||[]).length} bet${(m.bets||[]).length===1?'':'s'}${pot?' · pot '+money(pot):''}</span></div>`;
+    c.onclick=()=>{currentMatch=m.id;render();};main.appendChild(c);
+  });
+}
+
+/* ── Players ── */
+function renderPlayers(main){
+  main.appendChild(el('div','section-label','Players'));
+  const card=el('div','card');card.innerHTML='<div class="field" style="margin-bottom:8px"><label>Add a player</label></div>';
+
+  // Add form with name + handicap index
+  const nameRow=el('div','row2');
+  const ni=el('input','input');ni.placeholder='Name';ni.maxLength=24;
+  const hi=el('input','input');hi.placeholder='HI (e.g. 14.3)';hi.type='number';hi.step='0.1';hi.min='-10';hi.max='54';
+  nameRow.appendChild(ni);nameRow.appendChild(hi);card.appendChild(nameRow);
+  const ab=el('button','btn full','Add player');ab.style.marginTop='8px';
+  const addP=()=>{
+    const n=ni.value.trim();if(!n)return;
+    const hv=hi.value.trim();
+    state.players.push({id:uid(),name:n,hcpIndex:hv!==''?+hv:null});
+    ni.value='';hi.value='';persist();render();
+  };
+  ab.onclick=addP;ni.onkeydown=e=>{if(e.key==='Enter')addP();};
+  card.appendChild(ab);main.appendChild(card);
+
+  const st=standings();
+  if(!state.players.length){main.appendChild(el('div','smallnote','Add at least two players. Enter each player\'s Handicap Index (WHS) for automatic course handicap calculation.'));return;}
+
+  state.players.forEach(p=>{
+    const s=st.find(x=>x.id===p.id)||{money:0,wins:0,mp:0,halves:0,losses:0};
+    const mcls=s.money>0?'pos':s.money<0?'neg':'flat';
+    const hcpStr=p.hcpIndex!=null?`HI ${p.hcpIndex}`:'No HI set';
+    const row=el('div','prow');
+    row.innerHTML=`<div class="pinfo"><div class="pnm">${esc(p.name)}</div>
+      <div class="pst"><span style="font-weight:600;color:var(--green)">${s.mp}pts</span> · ${s.wins}W ${s.halves}H ${s.losses}L · <span class="money ${mcls}">${money(s.money)}</span> · <span style="color:var(--muted)">${hcpStr}</span></div></div>`;
+    const acts=el('div','pacts');
+    const edit=el('button','iconbtn','✎');edit.onclick=()=>openEditPlayer(p);
+    const del=el('button','iconbtn','🗑');del.onclick=()=>{
+      if(confirm(`Remove ${p.name}?`)){
+        state.players=state.players.filter(x=>x.id!==p.id);
+        state.matches.forEach(m=>{m.playerIds=m.playerIds.filter(id=>id!==p.id);if(m.pairs)m.pairs=m.pairs.filter(pr=>pr.p1!==p.id&&pr.p2!==p.id);});
+        persist();render();
+      }
+    };
+    acts.appendChild(edit);acts.appendChild(del);row.appendChild(acts);main.appendChild(row);
+  });
+
+  if(state.matches.length||state.players.length){
+    const d=el('div');d.style.marginTop='22px';
+    const rb=el('button','btn danger full','Reset whole trip');
+    rb.onclick=()=>{if(confirm('Wipe everything? This cannot be undone.')){state=fresh();persist();view='players';currentMatch=null;render();}};
+    d.appendChild(rb);main.appendChild(d);
+  }
+}
+
+function openEditPlayer(p){
+  const node=el('div');node.innerHTML='<h3>Edit player</h3>';
+  const nf=el('div','field');nf.innerHTML='<label>Name</label>';
+  const ni=el('input','input');ni.value=p.name;nf.appendChild(ni);node.appendChild(nf);
+  const hf=el('div','field');hf.innerHTML='<label>Handicap Index (WHS)</label>';
+  const hi=el('input','input');hi.type='number';hi.step='0.1';hi.min='-10';hi.max='54';hi.value=p.hcpIndex??'';hi.placeholder='e.g. 14.3';
+  hf.appendChild(hi);node.appendChild(hf);
+  node.appendChild(el('div','smallnote','Your Handicap Index is used to calculate your Course Handicap for each round based on the course Slope Rating and Course Rating.'));
+  const acts=el('div','sheet-actions');
+  const cancel=el('button','btn ghost','Cancel');cancel.style.flex='1';
+  const save=el('button','btn','Save');save.style.flex='2';
+  cancel.onclick=()=>modalClose();
+  save.onclick=()=>{
+    const n=ni.value.trim();if(!n)return;
+    p.name=n;p.hcpIndex=hi.value!==''?+hi.value:null;
+    persist();modalClose();render();
+  };
+  acts.appendChild(cancel);acts.appendChild(save);node.appendChild(acts);modalClose=modal(node);
+}
+
+/* ── Match detail ── */
+function getMatch(){return state.matches.find(m=>m.id===currentMatch);}
+function renderMatch(main){
+  const m=getMatch();if(!m){currentMatch=null;return render();}
+  const back=el('button','back','‹ Back to rounds');back.onclick=()=>{currentMatch=null;render();};main.appendChild(back);
+  const top=el('div');top.style.cssText='display:flex;justify-content:space-between;align-items:flex-start;gap:10px;';
+  const fmt=isMP(m)?'<span class="chip mp">⚔️ Match Play</span>':'';
+  const tt=el('div',null,`<div class="dh">${esc(m.name)}</div>
+    <div class="dmeta">${[m.course,m.date,m.quickEntry?'Quick entry':holes(m)+' holes'].filter(Boolean).map(esc).join(' · ')} ${fmt}${m.final?'<span class="chip final">Final</span>':'<span class="chip live">Live</span>'}</div>`);
+  const editM=el('button','iconbtn','✎');editM.onclick=()=>openEditMatch(m);
+  top.appendChild(tt);top.appendChild(editM);main.appendChild(top);
+
+  // Handicap summary card for this round
+  renderHcpCard(main, m);
+
+  if(isMP(m))renderMPDetail(main,m);else renderSPDetail(main,m);
+  main.appendChild(el('div','section-label','Forfeit'));main.appendChild(renderForfeit(m));
+  const ft=el('div');ft.style.margin='18px 0 4px';
+  const tog=el('button','btn '+(m.final?'gold':'ghost')+' full',m.final?'✓ Final — reopen':'Mark round final');
+  tog.onclick=()=>{m.final=!m.final;persist();render();};ft.appendChild(tog);main.appendChild(ft);
+  const dl=el('button','btn danger full','Delete round');dl.style.marginTop='10px';
+  dl.onclick=()=>{if(confirm('Delete this round and all its data?')){state.matches=state.matches.filter(x=>x.id!==m.id);currentMatch=null;persist();render();}};
+  main.appendChild(dl);
+}
+
+function renderHcpCard(main, m){
+  const hasCourseData=m.slope||m.courseRating;
+  const hasCH=m.playerIds.some(pid=>getPlayerCH(m,pid)!=null);
+  if(!hasCH&&!hasCourseData)return; // nothing to show
+  const card=el('div','hcp-card');
+  const courseStr=hasCourseData?`Slope ${m.slope||'—'} · Rating ${m.courseRating||'—'} · Par ${m.par36||72}`:'Course data not set — edit round to add Slope & Rating';
+  card.innerHTML=`<div class="hcp-title">🏅 Course Handicaps<span style="font-size:11px;font-weight:400;color:#9fc7b1;letter-spacing:.06em">${courseStr}</span></div>`;
+  const grid=el('div','hcp-grid');
+  m.playerIds.forEach(pid=>{
+    const p=state.players.find(x=>x.id===pid);if(!p)return;
+    const ch=getPlayerCH(m,pid);
+    const row=el('div','hcp-player-row');
+    row.innerHTML=`<div class="hcp-nm">${esc(p.name)}</div>
+      <div class="hcp-idx">HI ${p.hcpIndex!=null?p.hcpIndex:'—'}</div>
+      <div class="hcp-ch">${ch!=null?ch:'—'}<small>COURSE HCP</small></div>`;
+    grid.appendChild(row);
+  });
+  card.appendChild(grid);
+  if(isMP(m)&&getPairs(m).length){
+    const pairNotes=getPairs(m).map(({p1,p2})=>{
+      const ch1=getPlayerCH(m,p1),ch2=getPlayerCH(m,p2);
+      if(ch1==null||ch2==null)return`${esc(pname(p1))} vs ${esc(pname(p2))}: handicap data missing`;
+      const allow=mpAllowance(ch1,ch2);
+      if(allow.s1===0&&allow.s2===0)return`${esc(pname(p1))} vs ${esc(pname(p2))}: level match`;
+      const receiver=allow.s1>allow.s2?p1:p2,strokes=Math.max(allow.s1,allow.s2);
+      return`${esc(pname(receiver))} gets <strong>${strokes}</strong> stroke${strokes!==1?'s':''} vs ${esc(pname(allow.s1>allow.s2?p2:p1))} (85% of ${Math.abs(ch1-ch2)})`;
+    });
+    const note=el('div','hcp-note');note.innerHTML=pairNotes.join('<br>');card.appendChild(note);
+  }
+  main.appendChild(card);
+}
+
+/* ── MP detail ── */
+function renderMPDetail(main,m){
+  const pairs=getPairs(m);
+  if(!pairs.length){
+    const notice=el('div','empty');notice.innerHTML='<div class="big">Set Pairings</div><div>Add the 1v1 matchups for this round.</div>';
+    const btn=el('button','btn gold','+ Add pairing');btn.style.marginTop='14px';btn.onclick=()=>openAddPairing(m);
+    notice.appendChild(btn);main.appendChild(notice);
+  }else{
+    pairs.forEach(({p1,p2})=>{m.quickEntry?renderMPQuickPair(main,m,p1,p2):renderMPPairBar(main,m,p1,p2);});
+    const more=el('button','btn ghost full','+ Add pairing');more.style.marginBottom='12px';more.onclick=()=>openAddPairing(m);main.appendChild(more);
+  }
+  if(!m.quickEntry&&pairs.length){
+    main.appendChild(el('div','section-label','Scorecards'));
+    pairs.forEach(({p1,p2})=>{
+      main.appendChild(el('div',null,`<div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:8px">${esc(pname(p1))} vs ${esc(pname(p2))}</div>`));
+      renderMPScorecard(main,m,p1,p2);
+    });
+  }
+  renderBetsSection(main,m);
+}
+
+function renderMPPairBar(main,m,p1,p2){
+  const st=mpStatus(m,p1,p2);
+  const{up,played,rem,dormie,winner,str1,str2,ch1,ch2}=st;
+  let cls,statusStr,sub,statusCls='gold';
+  if(played===0){cls='mp-bar as';statusStr=`${esc(pname(p1))} vs ${esc(pname(p2))}`;sub='Enter hole scores below';statusCls='dim';}
+  else if(winner==='halved'){cls='mp-bar done';statusStr='Halved';sub='All square at the end';statusCls='dim';}
+  else if(winner){cls='mp-bar done';statusStr=`${esc(pname(winner))} wins`;sub=`${Math.abs(up)}&${rem===0?0:rem} · ${played} holes played`;}
+  else if(up===0){cls='mp-bar as';statusStr='All Square';sub=`${rem} to play`;statusCls='dim';}
+  else{cls='mp-bar live';const ldr=up>0?p1:p2;statusStr=`${esc(pname(ldr))} ${Math.abs(up)} UP`;sub=dormie?`Dormie — ${rem} to play`:`${rem} to play`;}
+
+  // strokes label
+  let strokesInfo='';
+  if(str1>0)strokesInfo=`<span class="strokes-badge">🎯 ${esc(pname(p1))} +${str1} stroke${str1!==1?'s':''}</span>`;
+  else if(str2>0)strokesInfo=`<span class="strokes-badge">🎯 ${esc(pname(p2))} +${str2} stroke${str2!==1?'s':''}</span>`;
+  else if(ch1!=null&&ch2!=null)strokesInfo='<span class="strokes-badge">Level — equal CH</span>';
+
+  const bar=el('div',cls);
+  bar.innerHTML=`<div style="flex:1"><div class="mp-matchup">${esc(pname(p1))} vs ${esc(pname(p2))}</div>
+    <div class="mp-status ${statusCls}">${statusStr}</div>
+    <div style="font-size:12px;color:#9fc7b1;margin-top:3px">${sub}</div>
+    ${strokesInfo?'<div style="margin-top:8px">'+strokesInfo+'</div>':''}</div>
+    <div class="mp-holes">${played>0?played+'/'+holes(m):''}</div>`;
+  main.appendChild(bar);
+}
+
+function renderMPQuickPair(main,m,p1,p2){
+  const key=mpKey(p1,p2),r=(m.mpResults||{})[key]||{};
+  const ch1=getPlayerCH(m,p1),ch2=getPlayerCH(m,p2);
+  const allow=mpAllowance(ch1,ch2);
+  const card=el('div','mp-pair-card');
+  let strokesInfo='';
+  if(allow.s1>0)strokesInfo=`<span class="strokes-badge">🎯 ${esc(pname(p1))} gets ${allow.s1} stroke${allow.s1!==1?'s':''}</span>`;
+  else if(allow.s2>0)strokesInfo=`<span class="strokes-badge">🎯 ${esc(pname(p2))} gets ${allow.s2} stroke${allow.s2!==1?'s':''}</span>`;
+  card.innerHTML=`<div class="mpp-title">${esc(pname(p1))} vs ${esc(pname(p2))}</div>${strokesInfo?'<div style="margin-bottom:10px">'+strokesInfo+'</div>':''}`;
+  if(r.winner){
+    const badge=el('div');
+    badge.innerHTML=r.winner==='halved'?'<span class="mp-badge hal">Halved</span>':`<span class="mp-badge win">⛳ ${esc(pname(r.winner))} wins${r.score?' '+esc(r.score):''}</span>`;
+    const reopen=el('button','btn sm ghost','Reopen');reopen.style.marginLeft='8px';
+    reopen.onclick=()=>{delete m.mpResults[key];persist();render();};badge.appendChild(reopen);card.appendChild(badge);
+  }else{
+    const pr=el('div','mp-result-btns');
+    const b1=el('button','pb',esc(pname(p1)));b1.onclick=()=>openMPScore(m,p1,p2,key);
+    const bh=el('button','hb','Halved');bh.onclick=()=>{m.mpResults=m.mpResults||{};m.mpResults[key]={winner:'halved',score:''};autoSettleMPBet(m,key,'halved');persist();render();};
+    const b2=el('button','pb',esc(pname(p2)));b2.onclick=()=>openMPScore(m,p2,p1,key);
+    pr.appendChild(b1);pr.appendChild(bh);pr.appendChild(b2);card.appendChild(pr);
+    card.appendChild(el('div','smallnote','Tap the winner or Halved to record the result.'));
+  }
+  main.appendChild(card);
+}
+
+function openMPScore(m,winner,loser,key){
+  const node=el('div');node.innerHTML=`<h3>Record result</h3><div style="font-weight:600;margin-bottom:12px">⛳ ${esc(pname(winner))} beats ${esc(pname(loser))}</div>`;
+  const sf=el('div','field');sf.innerHTML='<label>Score (optional, e.g. 3&2)</label>';
+  const si=el('input','input');si.placeholder='e.g. 3&2 or 1UP';si.maxLength=12;sf.appendChild(si);node.appendChild(sf);
+  const acts=el('div','sheet-actions');
+  const cancel=el('button','btn ghost','Cancel');cancel.style.flex='1';
+  const save=el('button','btn','Save result');save.style.flex='2';
+  cancel.onclick=()=>modalClose();
+  save.onclick=()=>{m.mpResults=m.mpResults||{};m.mpResults[key]={winner,score:si.value.trim()};autoSettleMPBet(m,key,winner);persist();modalClose();render();};
+  acts.appendChild(cancel);acts.appendChild(save);node.appendChild(acts);modalClose=modal(node);
+}
+function autoSettleMPBet(m,pairKey,winner){
+  (m.bets||[]).forEach(b=>{if(b.mpLinked&&b.mpPairKey===pairKey&&!b.winner)b.winner=winner==='halved'?'push':winner;});
+}
+
+function renderMPScorecard(main,m,p1,p2){
+  const h=holes(m);
+  const st0=mpStatus(m,p1,p2);
+  const str1=st0.str1,str2=st0.str2;
+  const wrap=el('div','sc-wrap');const table=el('table','sc');
+  const thead=el('thead');const hr=el('tr');
+  hr.appendChild(el('th','pn','Hole'));
+  for(let i=0;i<h;i++){const th=el('th',null,i+1);if(h===18&&i===8)th.classList.add('seg');hr.appendChild(th);}
+  hr.appendChild(el('th',null,'Tot'));hr.appendChild(el('th',null,'CH'));hr.appendChild(el('th',null,'Stat'));
+  thead.appendChild(hr);table.appendChild(thead);
+  const tbody=el('tbody');
+  // par row
+  const parRow=el('tr','parrow');parRow.appendChild(el('td','pn','Par'));
+  for(let i=0;i<h;i++){const td=el('td');const pi=el('input','parinput');pi.type='number';pi.inputMode='numeric';pi.value=(m.par&&m.par[i])??'';pi.oninput=()=>{m.par=m.par||[];m.par[i]=pi.value;persist();refreshMPSC(m,p1,p2);};td.appendChild(pi);parRow.appendChild(td);}
+  parRow.appendChild(el('td','tot',parTot(m)??''));parRow.appendChild(el('td',''));parRow.appendChild(el('td',''));
+  tbody.appendChild(parRow);
+  // si row (stroke index)
+  const si=m.si||Array.from({length:h},(_,i)=>i+1);
+  const siRow=el('tr','parrow');siRow.appendChild(el('td','pn','SI'));
+  for(let i=0;i<h;i++){
+    const td=el('td');
+    const si_val=si[i];
+    // highlight cells where a player gets a stroke
+    const mark1=str1>0&&si_val<=str1,mark2=str2>0&&si_val<=str2;
+    const pip=mark1?`<span title="${esc(pname(p1))} gets stroke" style="color:var(--gold);font-size:9px">●</span>`:mark2?`<span title="${esc(pname(p2))} gets stroke" style="color:#7fc7a0;font-size:9px">●</span>`:'';
+    td.innerHTML=`<span style="font-size:11px;color:var(--muted);font-family:'Space Mono'">${si_val}</span>${pip}`;
+    siRow.appendChild(td);
+  }
+  siRow.appendChild(el('td',''));siRow.appendChild(el('td',''));siRow.appendChild(el('td',''));
+  tbody.appendChild(siRow);
+  // status row
+  const mprow=el('tr','mprow');mprow.appendChild(el('td','pn','Status'));
+  for(let i=0;i<h;i++){const td=el('td');td.id=`mph-${p1}-${p2}-${i}`;mprow.appendChild(td);}
+  mprow.appendChild(el('td',''));mprow.appendChild(el('td',''));
+  const runTd=el('td','mph-run');runTd.id=`mpr-${p1}-${p2}`;mprow.appendChild(runTd);tbody.appendChild(mprow);
+  // player rows
+  [p1,p2].forEach(pid=>{
+    const tr=el('tr');tr.appendChild(el('td','pn',esc(pname(pid))));
+    m.scores=m.scores||{};m.scores[pid]=m.scores[pid]||[];
+    for(let i=0;i<h;i++){const td=el('td');const ci=el('input','cellinput');ci.type='number';ci.inputMode='numeric';ci.value=m.scores[pid][i]??'';ci.oninput=()=>{m.scores[pid][i]=ci.value;persist();refreshMPSC(m,p1,p2);};td.appendChild(ci);tr.appendChild(td);}
+    const tot=el('td','tot');tot.id=`mpt-${pid}-${p1}-${p2}`;
+    // Show CH in the hcp cell
+    const ch=getPlayerCH(m,pid);
+    const chTd=el('td','net-col');chTd.style.fontSize='13px';chTd.textContent=ch!=null?ch:'—';
+    const stat=el('td','net-col');stat.id=`mps-${pid}-${p1}-${p2}`;
+    tr.appendChild(tot);tr.appendChild(chTd);tr.appendChild(stat);tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);wrap.appendChild(table);main.appendChild(wrap);
+  const strokeNote=str1>0?`${esc(pname(p1))} receives ${str1} stroke${str1!==1?'s':''} (gold dots show which holes)`:str2>0?`${esc(pname(p2))} receives ${str2} stroke${str2!==1?'s':''} (green dots show which holes)`:'Level match — no strokes given';
+  main.appendChild(el('div','smallnote',`Enter gross scores. ${strokeNote}. Swipe for all holes.`));
+  refreshMPSC(m,p1,p2);
+}
+function refreshMPSC(m,p1,p2){
+  const h=holes(m);[p1,p2].forEach(pid=>{
+    const te=document.getElementById(`mpt-${pid}-${p1}-${p2}`);if(te)te.textContent=pTotal(m,pid)??'';
+    const se=document.getElementById(`mps-${pid}-${p1}-${p2}`);if(se)se.textContent='';
+  });
+  const st=mpStatus(m,p1,p2);const{holeRes,up,played,rem,winner}=st;
+  for(let i=0;i<h;i++){
+    const td=document.getElementById(`mph-${p1}-${p2}-${i}`);if(!td)continue;
+    if(holeRes[i]==null){td.className='';td.textContent='';}
+    else if(holeRes[i]==='p1'){td.className='mph-w';td.textContent='●';}
+    else if(holeRes[i]==='p2'){td.className='mph-l';td.textContent='●';}
+    else{td.className='mph-h';td.textContent='½';}
+  }
+  const runEl=document.getElementById(`mpr-${p1}-${p2}`);
+  if(runEl){
+    if(played===0)runEl.textContent='AS';
+    else if(winner==='halved')runEl.textContent='HAL';
+    else if(winner)runEl.textContent=`${Math.abs(up)}&${rem===0?0:rem}`;
+    else runEl.textContent=up===0?'AS':`${Math.abs(up)}UP`;
+  }
+}
+
+/* ── Stroke play detail ── */
+function renderSPDetail(main,m){
+  const ld=strokeLeader(m);const rb=el('div','resbar');
+  rb.innerHTML=ld.leader?`<div><div class="lab">${ld.tie?'Tied — lowest net':'Leading — lowest net'}</div>
+    <div class="who">${ld.tie?'':'<span class="pin">⛳</span>'}${ld.tie?'Tied':esc(pname(ld.leader))}</div></div>
+    <div class="net">${ld.net}<small>NET</small></div>`:'<div><div class="lab">No scores yet</div><div class="who">Tee it up</div></div>';
+  main.appendChild(rb);
+  main.appendChild(el('div','section-label','Scorecard'));
+  if(!m.playerIds.length)main.appendChild(el('div','smallnote','No players in this round — tap ✎ above to add.'));
+  else if(m.quickEntry)renderQuick(main,m);else renderScorecard(main,m);
+  renderBetsSection(main,m);
+}
+function renderBetsSection(main,m){
+  const bl=el('div','section-label','Bets');
+  const ab=el('button','btn sm gold','+ Add bet');ab.onclick=()=>openBet(m);bl.appendChild(ab);main.appendChild(bl);
+  if(!(m.bets||[]).length)main.appendChild(el('div','smallnote','No bets yet. Add a match bet, skins, nearest the pin, or any side wager.'));
+  (m.bets||[]).forEach(b=>main.appendChild(renderBet(m,b)));
+}
+function renderQuick(main,m){
+  const wrap=el('div','card');wrap.style.padding='4px 14px 8px';
+  const head=el('div','qrow head');head.innerHTML='<div>Player</div><div style="text-align:center">Gross</div><div style="text-align:center">CH</div><div style="text-align:center">Net</div>';
+  wrap.appendChild(head);
+  m.playerIds.forEach(pid=>{
+    const row=el('div','qrow');const lead=strokeLeader(m).leader===pid;
+    row.innerHTML=`<div class="qn">${lead?'⛳ ':''}${esc(pname(pid))}</div>`;
+    const tIn=el('input','qin');tIn.type='number';tIn.inputMode='numeric';tIn.value=(m.quick&&m.quick[pid])??'';
+    const ch=getPlayerCH(m,pid);
+    const chDisp=el('div','qnet');chDisp.style.fontSize='13px';chDisp.style.color='var(--muted)';chDisp.textContent=ch!=null?ch:'—';
+    const net=el('div','qnet');net.id='qnet-'+pid;
+    const setNet=()=>{const n=pNet(m,pid);net.textContent=n==null?'—':n;};
+    tIn.oninput=()=>{m.quick=m.quick||{};m.quick[pid]=tIn.value;persist();setNet();refreshSPLeader(m);};
+    row.appendChild(tIn);row.appendChild(chDisp);row.appendChild(net);setNet();wrap.appendChild(row);
+  });
+  main.appendChild(wrap);
+}
+function renderScorecard(main,m){
+  const h=holes(m);const wrap=el('div','sc-wrap');const table=el('table','sc');
+  const thead=el('thead');const hr=el('tr');
+  hr.appendChild(el('th','pn','Hole'));
+  for(let i=0;i<h;i++){const th=el('th',null,i+1);if(h===18&&i===8)th.classList.add('seg');hr.appendChild(th);}
+  hr.appendChild(el('th',null,'Tot'));hr.appendChild(el('th',null,'CH'));hr.appendChild(el('th',null,'Net'));if(m.par)hr.appendChild(el('th',null,'+/−'));
+  thead.appendChild(hr);table.appendChild(thead);
+  const tbody=el('tbody');
+  const parRow=el('tr','parrow');parRow.appendChild(el('td','pn','Par'));
+  for(let i=0;i<h;i++){const td=el('td');const pi=el('input','parinput');pi.type='number';pi.inputMode='numeric';pi.value=(m.par&&m.par[i])??'';pi.oninput=()=>{m.par=m.par||[];m.par[i]=pi.value;persist();refreshSPScores(m);};td.appendChild(pi);parRow.appendChild(td);}
+  const ptd=el('td','tot');ptd.id='partot';ptd.textContent=parTot(m)??'';
+  parRow.appendChild(ptd);parRow.appendChild(el('td',''));parRow.appendChild(el('td',''));if(m.par)parRow.appendChild(el('td',''));
+  tbody.appendChild(parRow);
+  const ld=strokeLeader(m);
+  m.playerIds.forEach(pid=>{
+    const tr=el('tr');if(ld.leader===pid&&!ld.tie)tr.classList.add('lead');
+    tr.appendChild(el('td','pn',esc(pname(pid))));
+    m.scores=m.scores||{};m.scores[pid]=m.scores[pid]||[];
+    for(let i=0;i<h;i++){const td=el('td');const ci=el('input','cellinput');ci.type='number';ci.inputMode='numeric';ci.value=m.scores[pid][i]??'';ci.oninput=()=>{m.scores[pid][i]=ci.value;persist();refreshSPScores(m);};td.appendChild(ci);tr.appendChild(td);}
+    const tot=el('td','tot');tot.id='tot-'+pid;
+    const ch=getPlayerCH(m,pid);
+    const chTd=el('td','net-col');chTd.style.fontSize='13px';chTd.textContent=ch!=null?ch:'—';
+    const net=el('td','net-col');net.id='net-'+pid;
+    tr.appendChild(tot);tr.appendChild(chTd);tr.appendChild(net);
+    if(m.par){const tp=el('td','topar');tp.id='tp-'+pid;tr.appendChild(tp);}tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);wrap.appendChild(table);main.appendChild(wrap);
+  main.appendChild(el('div','smallnote','Course handicap auto-calculated from HI × Slope/113 + (Rating − Par). Swipe for all holes.'));
+  refreshSPScores(m);
+}
+function refreshSPScores(m){
+  const pt=document.getElementById('partot');if(pt)pt.textContent=parTot(m)??'';
+  m.playerIds.forEach(pid=>{
+    const t=pTotal(m,pid),n=pNet(m,pid),tp=pToPar(m,pid);
+    const te=document.getElementById('tot-'+pid);if(te)te.textContent=t==null?'':t;
+    const ne=document.getElementById('net-'+pid);if(ne)ne.textContent=n==null?'':n;
+    const tpe=document.getElementById('tp-'+pid);
+    if(tpe){if(tp==null){tpe.textContent='';tpe.className='topar';}else{tpe.textContent=tp>0?'+'+tp:(tp===0?'E':tp);tpe.className='topar '+(tp<0?'under':tp>0?'over':'even');}}
+  });
+  refreshSPLeader(m);
+}
+function refreshSPLeader(m){
+  const ld=strokeLeader(m);const rb=document.querySelector('.resbar');
+  if(rb)rb.innerHTML=ld.leader?`<div><div class="lab">${ld.tie?'Tied':'Leading — lowest net'}</div><div class="who">${ld.tie?'':'<span class="pin">⛳</span>'}${ld.tie?'Tied':esc(pname(ld.leader))}</div></div><div class="net">${ld.net}<small>NET</small></div>`:'<div><div class="lab">No scores yet</div><div class="who">Tee it up</div></div>';
+}
+
+/* ── Bet rendering ── */
+function renderBet(m,b){
+  const c=el('div','bet'+(b.mpLinked?' mp-linked':''));
+  const parts=(b.participants||[]).map(pname).join(', ');
+  const pay=betPayout(b);
+  c.innerHTML=`<div class="brow2"><div><div class="bd">${b.mpLinked?'⛳ ':''}${esc(b.desc||'Bet')}</div>
+    <div class="bsub">${esc(parts)}${b.hole?' · hole '+b.hole:''}${b.mpLinked?' · auto-settles with match':''}</div></div>
+    <div class="amt">${money(b.amount||0)}${(b.participants||[]).length>2?' ea':''}</div></div>`;
+  if(b.winner&&b.winner!=='push'){
+    const w=Object.entries(pay).find(([,v])=>v>0);
+    const won=el('div','won');won.innerHTML=`<span><b>⛳ ${esc(pname(b.winner))}</b> wins ${w?money(w[1]):''}</span>`;
+    const reset=el('button','btn sm ghost','Reopen');reset.onclick=()=>{b.winner=null;persist();render();};won.appendChild(reset);c.appendChild(won);
+  }else if(b.winner==='push'){
+    const won=el('div','won');won.innerHTML='<span style="color:var(--muted)">Pushed — no money changes hands</span>';
+    const reset=el('button','btn sm ghost','Reopen');reset.onclick=()=>{b.winner=null;persist();render();};won.appendChild(reset);c.appendChild(won);
+  }else{
+    const settle=el('div','settle');
+    const sel=el('select','input');sel.style.flex='1';
+    sel.innerHTML='<option value="">Pick winner…</option>'+(b.participants||[]).map(id=>`<option value="${id}">${esc(pname(id))}</option>`).join('')+'<option value="push">Push / void</option>';
+    const go=el('button','btn sm','Settle');go.onclick=()=>{if(!sel.value)return;b.winner=sel.value;persist();render();};
+    settle.appendChild(sel);settle.appendChild(go);
+    const del=el('button','btn sm danger','✕');del.onclick=()=>{m.bets=m.bets.filter(x=>x.id!==b.id);persist();render();};settle.appendChild(del);
+    c.appendChild(settle);
+  }
+  return c;
+}
+
+/* ── Forfeit ── */
+function renderForfeit(m){
+  const f=m.forfeit||{};const wrap=el('div','forfeit');
+  wrap.innerHTML='<div class="ftitle">🍺 The Forfeit</div>';
+  const ta=el('textarea','input');ta.style.marginTop='10px';ta.placeholder='e.g. Loser wears the cap all evening and buys the first round.';
+  ta.value=f.text||'';ta.oninput=()=>{m.forfeit=m.forfeit||{};m.forfeit.text=ta.value;persist();};wrap.appendChild(ta);
+  const af=el('div','field');af.style.margin='12px 0 0';af.innerHTML="<label>Who's on the hook</label>";
+  const sel=el('select','input');
+  sel.innerHTML="<option value=''>Choose a player...</option>"+m.playerIds.map(id=>`<option value="${id}" ${f.assignee===id?'selected':''}>${esc(pname(id))}</option>`).join('');
+  sel.onchange=()=>{m.forfeit=m.forfeit||{};m.forfeit.assignee=sel.value;persist();render();};
+  af.appendChild(sel);wrap.appendChild(af);
+  if(f.text&&f.assignee){
+    const dr=el('div','done-row');
+    const tg=el('button','toggle'+(f.done?' on':''));tg.setAttribute('role','switch');tg.setAttribute('aria-checked',!!f.done);
+    tg.onclick=()=>{m.forfeit.done=!m.forfeit.done;persist();render();};
+    dr.appendChild(tg);dr.appendChild(el('span',null,f.done?'Done — paid in full':'Not done yet'));wrap.appendChild(dr);
+  }
+  return wrap;
+}
+
+/* ══ MODALS ══ */
+function modal(node){
+  const root=$('#modalRoot');root.innerHTML='';
+  const scrim=el('div','scrim');const sheet=el('div','sheet');
+  sheet.appendChild(node);scrim.appendChild(sheet);
+  scrim.onclick=e=>{if(e.target===scrim)root.innerHTML='';};
+  root.appendChild(scrim);return()=>root.innerHTML='';
+}
+function openNewMatch(){matchForm(null);}
+function openEditMatch(m){matchForm(m);}
+
+function matchForm(existing){
+  const m=existing;const node=el('div');
+  node.innerHTML=`<h3>${m?'Edit round':'New round'}</h3>`;
+
+  // name
+  const nf=el('div','field');nf.innerHTML='<label>Round name</label>';
+  const ni=el('input','input');ni.placeholder='e.g. Day 1 — Vilamoura Old';ni.value=m?m.name||'':'';nf.appendChild(ni);node.appendChild(nf);
+  // course + date
+  const r2a=el('div','row2');
+  const courseI=el('input','input');courseI.placeholder='Course';courseI.value=m?m.course||'':'';
+  const dateI=el('input','input');dateI.placeholder='Date';dateI.value=m?m.date||'':'';
+  r2a.appendChild(courseI);r2a.appendChild(dateI);node.appendChild(r2a);
+
+  // ── Course difficulty ──
+  const cdLabel=el('div',null,'<div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:10px 0 6px">Course difficulty (for handicap)</div>');
+  node.appendChild(cdLabel);
+  const r2b=el('div','row2');
+  const slopeI=el('input','input');slopeI.placeholder='Slope (e.g. 130)';slopeI.type='number';slopeI.min='55';slopeI.max='155';slopeI.value=m?m.slope||'':'';
+  const ratingI=el('input','input');ratingI.placeholder='Course Rating (e.g. 71.4)';ratingI.type='number';ratingI.step='0.1';ratingI.value=m?m.courseRating||'':'';
+  r2b.appendChild(slopeI);r2b.appendChild(ratingI);node.appendChild(r2b);
+  const r2c=el('div','row2');
+  const parRoundI=el('input','input');parRoundI.placeholder='Par (e.g. 72)';parRoundI.type='number';parRoundI.value=m?m.par36||72:72;
+  r2c.appendChild(parRoundI);r2c.appendChild(el('div',null,'<div style="padding-top:14px;font-size:11.5px;color:var(--muted);line-height:1.4">All on the card or at the pro shop</div>'));
+  node.appendChild(r2c);
+
+  // live hcp preview
+  const previewWrap=el('div');node.appendChild(previewWrap);
+  function updatePreview(){
+    const slope=+slopeI.value||113,rating=+ratingI.value||72,par=+parRoundI.value||72;
+    const playingIds=m?m.playerIds:[...chosen];
+    const rows=playingIds.map(pid=>{
+      const p=state.players.find(x=>x.id===pid);if(!p)return null;
+      if(p.hcpIndex==null||p.hcpIndex==='')return{name:p.name,ch:null};
+      return{name:p.name,ch:courseHcp(p.hcpIndex,slope,rating,par)};
+    }).filter(Boolean);
+    previewWrap.innerHTML='';
+    if(!rows.length)return;
+    const prev=el('div','hcp-preview');
+    prev.innerHTML='<div class="hp-title">📊 Course handicap preview</div>';
+    const pr=el('div','hp-rows');
+    rows.forEach(r=>{
+      const row=el('div','hp-row');
+      row.innerHTML=`<span class="hp-nm">${esc(r.name)}</span><span class="hp-ch">${r.ch!=null?r.ch:'— (no HI set)'}<small>${r.ch!=null?'CH':''}</small></span>`;
+      pr.appendChild(row);
+    });
+    prev.appendChild(pr);
+    previewWrap.appendChild(prev);
+    // mp strokes preview for pairs
+    const currentPairs=m?getPairs(m):[];
+    if(currentPairs.length){
+      const notes=currentPairs.map(({p1,p2})=>{
+        const r1=rows.find(r=>r.name===pname(p1)),r2=rows.find(r=>r.name===pname(p2));
+        if(!r1||!r2||r1.ch==null||r2.ch==null)return null;
+        const allow=mpAllowance(r1.ch,r2.ch);
+        if(allow.s1===0&&allow.s2===0)return`${esc(pname(p1))} vs ${esc(pname(p2))}: level`;
+        const rcvr=allow.s1>allow.s2?pname(p1):pname(p2);
+        const strk=Math.max(allow.s1,allow.s2);
+        return`${esc(rcvr)} receives <strong>${strk}</strong> stroke${strk!==1?'s':''}`;
+      }).filter(Boolean);
+      if(notes.length){const n=el('div','hcp-note');n.innerHTML=notes.join('<br>');prev.appendChild(n);}
+    }
+  }
+  [slopeI,ratingI,parRoundI].forEach(i=>i.oninput=updatePreview);
+
+  // format
+  const fmtF=el('div','field');fmtF.innerHTML='<label>Format</label>';
+  const fmtChips=el('div','betquick');
+  let fmt=(m&&m.format)||'matchplay';
+  function mkFC(lab,val){const c=el('button','chip'+(fmt===val?' on':''),lab);c.type='button';c.onclick=()=>{fmt=val;[...fmtChips.children].forEach(x=>x.classList.toggle('on',x.dataset.v===val));};c.dataset.v=val;return c;}
+  fmtChips.appendChild(mkFC('⚔️ Match Play','matchplay'));fmtChips.appendChild(mkFC('🏌️ Stroke Play','stroke'));
+  fmtF.appendChild(fmtChips);node.appendChild(fmtF);
+
+  // holes / entry
+  const ho=el('div','field');ho.innerHTML='<label>Entry mode</label>';
+  const chips=el('div','betquick');let holeCount=(m&&m.holeCount)||18,quick=(m&&m.quickEntry)||false;
+  function setHC(){chips.innerHTML='';
+    const c18=el('button','chip'+(!quick&&holeCount===18?' on':''),'18 holes');c18.onclick=()=>{quick=false;holeCount=18;setHC();};
+    const c9=el('button','chip'+(!quick&&holeCount===9?' on':''),'9 holes');c9.onclick=()=>{quick=false;holeCount=9;setHC();};
+    const cq=el('button','chip'+(quick?' on':''),'Quick result');cq.onclick=()=>{quick=true;setHC();};
+    chips.appendChild(c18);chips.appendChild(c9);chips.appendChild(cq);}
+  setHC();ho.appendChild(chips);node.appendChild(ho);
+
+  // players
+  const pf=el('div','field');pf.innerHTML="<label>Who's playing</label>";
+  const checks=el('div','pchecks');let chosen=new Set(m?m.playerIds:state.players.map(p=>p.id));
+  if(!state.players.length)pf.appendChild(el('div','smallnote','No players yet — add them on the Players tab first.'));
+  state.players.forEach(p=>{
+    const hcpStr=p.hcpIndex!=null?` (HI ${p.hcpIndex})`:'';
+    const c=el('button','pchk'+(chosen.has(p.id)?' on':''),esc(p.name)+hcpStr);c.type='button';
+    c.onclick=()=>{if(chosen.has(p.id))chosen.delete(p.id);else chosen.add(p.id);c.classList.toggle('on');updatePreview();};checks.appendChild(c);
+  });
+  pf.appendChild(checks);node.appendChild(pf);
+  updatePreview();
+
+  const acts=el('div','sheet-actions');
+  const cancel=el('button','btn ghost','Cancel');cancel.style.flex='1';
+  const save=el('button','btn','Save round');save.style.flex='2';
+  cancel.onclick=()=>modalClose();
+  save.onclick=()=>{
+    const name=ni.value.trim()||'Round '+(state.matches.length+1);
+    const course=courseI.value.trim();const date=dateI.value.trim();
+    const slope=slopeI.value!==''?+slopeI.value:null;
+    const courseRating=ratingI.value!==''?+ratingI.value:null;
+    const par36=+parRoundI.value||72;
+    const ids=[...chosen];
+    if(m)Object.assign(m,{name,course,date,holeCount,quickEntry:quick,playerIds:ids,format:fmt,slope,courseRating,par36});
+    else state.matches.push({id:uid(),name,course,date,holeCount,quickEntry:quick,playerIds:ids,format:fmt,slope,courseRating,par36,scores:{},hcp:{},quick:{},par:null,bets:[],forfeit:{},final:false,pairs:[],mpResults:{}});
+    persist();modalClose();render();
+  };
+  acts.appendChild(cancel);acts.appendChild(save);node.appendChild(acts);modalClose=modal(node);
+}
+
+function openAddPairing(m){
+  const node=el('div');node.innerHTML='<h3>Add pairing</h3>';
+  const existing=new Set(getPairs(m).map(p=>mpKey(p.p1,p.p2)));
+  const avail=m.playerIds.filter(id=>state.players.find(p=>p.id===id));
+  const pf1=el('div','field');pf1.innerHTML='<label>Player 1</label>';
+  const s1=el('select','input');s1.innerHTML='<option value="">Select...</option>'+avail.map(id=>{const p=state.players.find(x=>x.id===id);const ch=getPlayerCH(m,id);return`<option value="${id}">${esc(pname(id))}${ch!=null?' (CH '+ch+')':''}</option>`;}).join('');
+  pf1.appendChild(s1);node.appendChild(pf1);
+  node.appendChild(el('div',null,'<div style="text-align:center;font-family:Bebas Neue,sans-serif;font-size:22px;color:var(--muted);letter-spacing:.08em;margin-bottom:10px">VS</div>'));
+  const pf2=el('div','field');pf2.innerHTML='<label>Player 2</label>';
+  const s2=el('select','input');s2.innerHTML='<option value="">Select...</option>'+avail.map(id=>{const p=state.players.find(x=>x.id===id);const ch=getPlayerCH(m,id);return`<option value="${id}">${esc(pname(id))}${ch!=null?' (CH '+ch+')':''}</option>`;}).join('');
+  pf2.appendChild(s2);node.appendChild(pf2);
+  // live strokes preview
+  const spWrap=el('div');node.appendChild(spWrap);
+  function updateStrokePrev(){
+    const p1=s1.value,p2=s2.value;spWrap.innerHTML='';if(!p1||!p2||p1===p2)return;
+    const ch1=getPlayerCH(m,p1),ch2=getPlayerCH(m,p2);
+    const allow=mpAllowance(ch1,ch2);
+    const box=el('div','hcp-preview');
+    if(ch1==null||ch2==null){box.innerHTML='<div class="hp-title">⚠️ One or both players have no Handicap Index set</div>';}
+    else{
+      const str=Math.max(allow.s1,allow.s2);
+      const rcvr=allow.s1>allow.s2?p1:p2;
+      box.innerHTML=`<div class="hp-title">🏅 Match play strokes</div>
+        <div class="hp-rows">
+          <div class="hp-row"><span class="hp-nm">${esc(pname(p1))}</span><span class="hp-ch">${ch1}<small>CH</small></span></div>
+          <div class="hp-row"><span class="hp-nm">${esc(pname(p2))}</span><span class="hp-ch">${ch2}<small>CH</small></span></div>
+        </div>
+        <div class="hcp-note" style="margin-top:8px">${str===0?'Level match — no strokes given':`<strong>${esc(pname(rcvr))}</strong> receives <strong>${str}</strong> stroke${str!==1?'s':''} (85% of ${Math.abs(ch1-ch2)} CH diff, rounded)`}</div>`;
+    }
+    spWrap.appendChild(box);
+  }
+  s1.onchange=updateStrokePrev;s2.onchange=updateStrokePrev;
+
+  const af=el('div','field');af.innerHTML='<label>Match bet stake (£ per player — 0 to skip)</label>';
+  const ai=el('input','input');ai.type='number';ai.inputMode='decimal';ai.value='10';af.appendChild(ai);node.appendChild(af);
+  node.appendChild(el('div','smallnote','A linked match bet will auto-settle when you record the result.'));
+  const acts=el('div','sheet-actions');
+  const cancel=el('button','btn ghost','Cancel');cancel.style.flex='1';
+  const add=el('button','btn','Add pairing');add.style.flex='2';
+  cancel.onclick=()=>modalClose();
+  add.onclick=()=>{
+    const p1=s1.value,p2=s2.value;
+    if(!p1||!p2||p1===p2){alert('Pick two different players.');return;}
+    const key=mpKey(p1,p2);if(existing.has(key)){alert('This pairing already exists.');return;}
+    m.pairs=m.pairs||[];m.pairs.push({p1,p2});
+    const amt=Number(ai.value)||0;
+    if(amt>0){m.bets=m.bets||[];m.bets.push({id:uid(),desc:`Match — ${pname(p1)} vs ${pname(p2)}`,amount:amt,participants:[p1,p2],mpLinked:true,mpPairKey:key,winner:null});}
+    persist();modalClose();render();
+  };
+  acts.appendChild(cancel);acts.appendChild(add);node.appendChild(acts);modalClose=modal(node);
+}
+
+function openBet(m){
+  const node=el('div');node.innerHTML='<h3>Add a bet</h3>';
+  const tlabel=el('div','field');tlabel.innerHTML='<label>Quick pick</label>';
+  const tq=el('div','betquick');
+  const descField=el('input','input');descField.placeholder='Describe the bet';descField.maxLength=48;
+  const templates=isMP(m)?['Birdie','Greenside save','Longest drive','Nearest the pin','3-putt forfeit','Skins']:['Match','Front 9','Back 9','Nearest the pin','Longest drive','Skins'];
+  templates.forEach(t=>{const c=el('button','chip',t);c.type='button';c.onclick=()=>{descField.value=t;if(t.includes('pin')||t.includes('drive'))holeWrap.classList.remove('hidden');};tq.appendChild(c);});
+  tlabel.appendChild(tq);node.appendChild(tlabel);
+  const df=el('div','field');df.innerHTML='<label>Bet</label>';df.appendChild(descField);node.appendChild(df);
+  const amtf=el('div','field');amtf.innerHTML='<label>Stake (£ per player)</label>';
+  const amt=el('input','input');amt.type='number';amt.inputMode='decimal';amt.placeholder='5';amt.value='5';amtf.appendChild(amt);node.appendChild(amtf);
+  const holeWrap=el('div','field hidden');holeWrap.innerHTML='<label>On which hole (optional)</label>';
+  const hp=el('div','holepick');let chosenHole=null;
+  for(let i=1;i<=holes(m);i++){const hb=el('button','hb',i);hb.type='button';hb.onclick=()=>{if(chosenHole===i){chosenHole=null;hb.classList.remove('on');}else{chosenHole=i;[...hp.children].forEach(x=>x.classList.remove('on'));hb.classList.add('on');}};hp.appendChild(hb);}
+  holeWrap.appendChild(hp);node.appendChild(holeWrap);
+  const pf=el('div','field');pf.innerHTML="<label>Who's in</label>";
+  const checks=el('div','pchecks');let chosen=new Set(m.playerIds);
+  m.playerIds.forEach(id=>{const c=el('button','pchk on',esc(pname(id)));c.type='button';c.onclick=()=>{if(chosen.has(id))chosen.delete(id);else chosen.add(id);c.classList.toggle('on');};checks.appendChild(c);});
+  pf.appendChild(checks);node.appendChild(pf);
+  node.appendChild(el('div','smallnote','Winner takes the stake from every other player in the bet.'));
+  const acts=el('div','sheet-actions');
+  const cancel=el('button','btn ghost','Cancel');cancel.style.flex='1';
+  const add=el('button','btn','Add bet');add.style.flex='2';
+  cancel.onclick=()=>modalClose();
+  add.onclick=()=>{
+    const parts=[...chosen];if(parts.length<2){alert('Pick at least two players.');return;}
+    m.bets=m.bets||[];m.bets.push({id:uid(),desc:descField.value.trim()||'Bet',amount:Number(amt.value)||0,participants:parts,hole:chosenHole,winner:null,mpLinked:false});
+    persist();modalClose();render();
+  };
+  acts.appendChild(cancel);acts.appendChild(add);node.appendChild(acts);modalClose=modal(node);
+}
+
+let modalClose=()=>{};
+function emptyState(big,sub,btn,fn){
+  const e=el('div','empty');e.innerHTML=`<div class="big">${big}</div><div>${sub}</div>`;
+  if(btn){const b=el('button','btn gold',btn);b.style.marginTop='14px';b.onclick=fn;e.appendChild(b);}return e;
+}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{view=b.dataset.view;currentMatch=null;render();});
+$('#editTrip').onclick=()=>{const n=prompt('Trip name',state.tripName);if(n&&n.trim()){state.tripName=n.trim();persist();render();}};
+function seedData(){
+  // ── Players ──
+  const players=[
+    {id:'p-liam',   name:'Liam',    hcpIndex:20},
+    {id:'p-ferdiq', name:'Ferdiq',  hcpIndex:13},
+    {id:'p-mark',   name:'Mark',    hcpIndex:12},
+    {id:'p-baz',    name:'Baz',     hcpIndex:10},
+    {id:'p-oisin',  name:'Oisin',   hcpIndex:9},
+    {id:'p-heggzy', name:'Heggzy',  hcpIndex:8},
+    {id:'p-carlo',  name:'Carlo',   hcpIndex:7},
+    {id:'p-ciaran', name:'Ciaran',  hcpIndex:3},
+    {id:'p-kyle',   name:'Kyle',    hcpIndex:39},
+    {id:'p-monzo',  name:'Monzo',   hcpIndex:15},
+    {id:'p-paul',   name:'Paul',    hcpIndex:9},
+    {id:'p-mcateer',name:'McAteer', hcpIndex:7},
+    {id:'p-caolan', name:'Caolan',  hcpIndex:5},
+    {id:'p-ryan',   name:'Ryan',    hcpIndex:4},
+    {id:'p-fi',     name:'Fi',      hcpIndex:2},
+    {id:'p-christy',name:'Christy', hcpIndex:1},
+  ];
+
+  const all=players.map(p=>p.id);
+  function ids(...names){return names.map(n=>players.find(p=>p.name===n).id);}
+
+  // ── Rounds ──
+  // Day 1 — 2-Man Scramble
+  // Groups: Liam+Baz vs Kyle+Christy | Ferdiq+Ciaran vs Caolan+Ryan | Mark+Heggzy vs Paul+McAteer | Oisin+Carlo vs Monzo+Fi
+  const day1players=ids('Liam','Baz','Kyle','Christy','Ferdiq','Ciaran','Caolan','Ryan','Mark','Heggzy','Paul','McAteer','Oisin','Carlo','Monzo','Fi');
+  const day1pairs=[
+    {p1:'p-liam',   p2:'p-kyle'},
+    {p1:'p-baz',    p2:'p-christy'},
+    {p1:'p-ferdiq', p2:'p-caolan'},
+    {p1:'p-ciaran', p2:'p-ryan'},
+    {p1:'p-mark',   p2:'p-paul'},
+    {p1:'p-heggzy', p2:'p-mcateer'},
+    {p1:'p-oisin',  p2:'p-monzo'},
+    {p1:'p-carlo',  p2:'p-fi'},
+  ];
+
+  // Day 2 — Fourball Better Ball
+  // Carlo(4)+Ciaran(1) vs Caolan(3)+Fi(0) | Oisin(4)+Heggzy(3) vs McAteer(2)+Ryan(0)
+  // Liam(6)+Ferdiq(0) vs Kyle(23)+Monzo(2) | Mark(10)+Baz(8) vs Paul(7)+Christy(0)
+  const day2pairs=[
+    {p1:'p-carlo',  p2:'p-caolan'},
+    {p1:'p-ciaran', p2:'p-fi'},
+    {p1:'p-oisin',  p2:'p-mcateer'},
+    {p1:'p-heggzy', p2:'p-ryan'},
+    {p1:'p-liam',   p2:'p-kyle'},
+    {p1:'p-ferdiq', p2:'p-monzo'},
+    {p1:'p-mark',   p2:'p-paul'},
+    {p1:'p-baz',    p2:'p-christy'},
+  ];
+
+  // Day 3 — 4-Man Scramble (team vs team format — we record as group matches)
+  // Team D: Ferdiq/Oisin/McAteer/Ryan vs Team B: Liam/Paul/Carlo/Fi
+  // Team C: Monzo/Baz/Heggzy/Ciaran vs Team A: Kyle/Mark/Caolan/Christy
+  const day3pairs=[
+    {p1:'p-ferdiq', p2:'p-liam'},
+    {p1:'p-oisin',  p2:'p-paul'},
+    {p1:'p-mcateer',p2:'p-carlo'},
+    {p1:'p-ryan',   p2:'p-fi'},
+    {p1:'p-monzo',  p2:'p-kyle'},
+    {p1:'p-baz',    p2:'p-mark'},
+    {p1:'p-heggzy', p2:'p-caolan'},
+    {p1:'p-ciaran', p2:'p-christy'},
+  ];
+
+  // Day 4 — Fourball Better Ball
+  // Baz(4)+Carlo(1) vs Paul(3)+Caolan(0) | Liam(16)+Mark(9) vs Kyle(33)+Fi(0)
+  // Oisin(7)+Ciaran(2) vs McAteer(5)+Christy(0) | Ferdiq(8)+Heggzy(3) vs Monzo(10)+Ryan(0)
+  const day4pairs=[
+    {p1:'p-baz',    p2:'p-paul'},
+    {p1:'p-carlo',  p2:'p-caolan'},
+    {p1:'p-liam',   p2:'p-kyle'},
+    {p1:'p-mark',   p2:'p-fi'},
+    {p1:'p-oisin',  p2:'p-mcateer'},
+    {p1:'p-ciaran', p2:'p-christy'},
+    {p1:'p-ferdiq', p2:'p-monzo'},
+    {p1:'p-heggzy', p2:'p-ryan'},
+  ];
+
+  // Day 5 — Fourball Better Ball
+  // Ferdiq(6)+Heggzy(1) vs Monzo(8)+McAteer(0) | Baz(8)+Oisin(7) vs Caolan(4)+Christy(0)
+  // Mark(9)+Carlo(4) vs Ryan(2)+Fi(0) | Liam(15)+Ciaran(0) vs Kyle(32)+Paul(5)
+  const day5pairs=[
+    {p1:'p-ferdiq', p2:'p-monzo'},
+    {p1:'p-heggzy', p2:'p-mcateer'},
+    {p1:'p-baz',    p2:'p-caolan'},
+    {p1:'p-oisin',  p2:'p-christy'},
+    {p1:'p-mark',   p2:'p-ryan'},
+    {p1:'p-carlo',  p2:'p-fi'},
+    {p1:'p-liam',   p2:'p-kyle'},
+    {p1:'p-ciaran', p2:'p-paul'},
+  ];
+
+  function makeRound(id,name,date,format,playerIds,pairs){
+    return{id,name,date,format,course:'',holeCount:18,quickEntry:true,
+      playerIds,pairs,mpResults:{},scores:{},hcp:{},quick:{},par:null,
+      bets:[],forfeit:{},final:false,slope:null,courseRating:null,par36:72};
+  }
+
+  const matches=[
+    makeRound('r1','Day 1 — 2-Man Scramble','Day 1','matchplay',day1players,day1pairs),
+    makeRound('r2','Day 2 — Fourball Better Ball','Day 2','matchplay',all,day2pairs),
+    makeRound('r3','Day 3 — 4-Man Scramble','Day 3','matchplay',all,day3pairs),
+    makeRound('r4','Day 4 — Fourball Better Ball','Day 4','matchplay',all,day4pairs),
+    makeRound('r5','Day 5 — Fourball Better Ball','Day 5','matchplay',all,day5pairs),
+  ];
+
+  return{tripName:'Turkey Golf Trip 2026',players,matches};
+}
+
+// Show a loading indicator while Firebase connects
+document.getElementById('main').innerHTML='<div style="text-align:center;padding:60px 20px;color:var(--muted)"><div style="font-family:\'Bebas Neue\';font-size:28px;letter-spacing:.06em;margin-bottom:8px">Connecting...</div><div style="font-size:13px">Syncing with the cloud</div></div>';
+
+// Bootstrap: read once from Firebase, seed if empty, then start live sync
+get(dbRef).then(snapshot=>{
+  const data=snapshot.val();
+  if(data&&data.players&&data.players.length>0){
+    state=data;
+    memFallback=data;
+  }else{
+    state=seedData();
+    persist();
+  }
+  render();
+  startRealtimeSync();
+}).catch(err=>{
+  console.warn('Firebase read failed, using local seed',err);
+  state=seedData();
+  render();
+});
+</script>
+</body>
+</html>
