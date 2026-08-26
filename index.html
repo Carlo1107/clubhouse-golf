@@ -213,6 +213,43 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .pchk.on{background:var(--green);color:#fff;border-color:var(--green);}
 .betquick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
 
+/* live view */
+.live-day{margin-bottom:20px;}
+.live-day-header{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:.06em;color:var(--ink);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.live-day-header .day-chip{font-size:11px;font-family:'Inter';font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:rgba(46,125,79,.12);color:var(--pos);}
+.live-day-header .day-chip.done{background:rgba(33,30,22,.07);color:var(--muted);}
+.live-day-header .day-chip.break{background:rgba(200,160,42,.12);color:#7a5e0d;}
+.match-live-card{border-radius:13px;overflow:hidden;margin-bottom:9px;box-shadow:0 2px 12px rgba(0,0,0,.1);}
+.mlc-head{background:var(--green-deep);padding:8px 13px;display:flex;align-items:center;justify-content:space-between;}
+.mlc-head .grp{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#9fc7b1;font-weight:600;}
+.mlc-head .fmt{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#9fc7b1;}
+.mlc-body{background:var(--paper);padding:12px 13px;}
+.mlc-teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;}
+.mlc-team{display:flex;flex-direction:column;gap:2px;}
+.mlc-team.right{text-align:right;align-items:flex-end;}
+.mlc-team .t1-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);display:inline-block;margin-right:4px;flex:none;}
+.mlc-team .t2-dot{width:8px;height:8px;border-radius:50%;background:#6688dd;display:inline-block;margin-right:4px;flex:none;}
+.mlc-team.right .t2-dot{margin-right:0;margin-left:4px;}
+.mlc-name{font-weight:700;font-size:14px;display:flex;align-items:center;}
+.mlc-name.right{justify-content:flex-end;}
+.mlc-partner{font-size:11.5px;color:var(--muted);font-weight:500;}
+.mlc-vs{font-family:'Bebas Neue';font-size:16px;color:var(--muted);letter-spacing:.06em;text-align:center;}
+.mlc-status{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.mlc-result{font-family:'Bebas Neue';font-size:22px;letter-spacing:.04em;line-height:1;}
+.mlc-result.t1win{color:var(--gold);}
+.mlc-result.t2win{color:#6688dd;}
+.mlc-result.as{color:var(--muted);}
+.mlc-result.notstarted{color:var(--muted);font-size:14px;font-family:'Inter';font-weight:600;letter-spacing:0;}
+.mlc-holes{font-size:11px;color:var(--muted);text-align:right;letter-spacing:.06em;}
+.mlc-holes .hl{font-family:'Space Mono';font-weight:700;font-size:14px;color:var(--ink);}
+.mlc-dormie{font-size:11px;color:var(--gold);font-weight:700;letter-spacing:.06em;text-transform:uppercase;}
+.pulse{display:inline-block;width:7px;height:7px;border-radius:50%;background:#2ecc71;margin-right:5px;animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(.7);}}
+.no-live{text-align:center;padding:40px 20px;color:var(--muted);}
+.no-live .big{font-family:'Bebas Neue';font-size:26px;color:var(--ink);margin-bottom:6px;letter-spacing:.03em;}
+.live-legend{display:flex;gap:14px;align-items:center;margin-bottom:14px;font-size:12px;font-weight:600;color:var(--muted);}
+.live-legend span{display:flex;align-items:center;gap:5px;}
+
 /* forfeit */
 .forfeit{background:repeating-linear-gradient(45deg,#fbf3e2 0 14px,#f7eed9 14px 28px);border:1.5px solid var(--gold);border-radius:13px;padding:13px;}
 .forfeit .ftitle{font-family:'Bebas Neue';font-size:20px;letter-spacing:.04em;display:flex;align-items:center;gap:7px;}
@@ -265,6 +302,7 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
   <div class="main" id="main"></div>
   <nav class="nav">
     <button data-view="board" class="on"><span class="ic">🏆</span>Leaderboard</button>
+    <button data-view="live"><span class="ic">📡</span>Live</button>
     <button data-view="matches"><span class="ic">🏌️</span>Rounds</button>
     <button data-view="players"><span class="ic">👥</span>Players</button>
   </nav>
@@ -451,8 +489,8 @@ function betPayout(b){
 }
 
 /* ── Team definitions ── */
-const TEAM1_IDS=['p-liam','p-ferdiq','p-mark','p-baz','p-oisin','p-heggzy','p-carlo','p-ciaran'];
-const TEAM2_IDS=['p-kyle','p-monzo','p-paul','p-mcateer','p-caolan','p-ryan','p-fi','p-christy'];
+const TEAM1_IDS=['p-christy','p-ryan','p-caolan','p-heggzy','p-paul','p-baz','p-monzo','p-kyle'];
+const TEAM2_IDS=['p-fi','p-ciaran','p-carlo','p-mcateer','p-oisin','p-mark','p-ferdiq','p-liam'];
 
 function teamStandings(){
   const rows=standings();
@@ -510,7 +548,7 @@ function renderRyderCup(main){
       <div class="rc-bar-inner" style="width:${t1pct}%"></div>
     </div>
     <div class="rc-status ${statusCls}">${statusTxt}</div>
-    <div class="rc-avail">Liam · Ferdiq · Mark · Baz · Oisin · Heggzy · Carlo · Ciaran<br>vs<br>Kyle · Monzo · Paul · McAteer · Caolan · Ryan · Fi · Christy</div>`;
+    <div class="rc-avail">Christy · Ryan · Caolan · Heggzy · Paul · Baz · Monzo · Kyle<br>vs<br>Fi · Ciaran · Carlo · McAteer · Oisin · Mark · Ferdiq · Liam</div>`;
   wrap.appendChild(body);
   main.appendChild(wrap);
 }
@@ -527,8 +565,146 @@ function render(){
   const main=$('#main');main.innerHTML='';
   if(currentMatch){renderMatch(main);return;}
   if(view==='board')renderBoard(main);
+  else if(view==='live')renderLive(main);
   else if(view==='matches')renderMatches(main);
   else renderPlayers(main);
+}
+
+/* ── Live View ── */
+function renderLive(main){
+  const label=el('div','section-label','📡 Live Scoring');
+  main.appendChild(label);
+
+  // legend
+  const legend=el('div','live-legend');
+  legend.innerHTML=`<span><span style="width:8px;height:8px;border-radius:50%;background:var(--gold);display:inline-block"></span>Team 1</span>
+    <span><span style="width:8px;height:8px;border-radius:50%;background:#6688dd;display:inline-block"></span>Team 2</span>`;
+  main.appendChild(legend);
+
+  const activeDays=state.matches.filter(m=>isMP(m)&&getPairs(m).length>0);
+  if(!activeDays.length){
+    const e=el('div','no-live');
+    e.innerHTML='<div class="big">No matches yet</div><div>Rounds will appear here as they start.</div>';
+    main.appendChild(e);return;
+  }
+
+  activeDays.forEach(m=>{
+    const dayWrap=el('div','live-day');
+    const pairs=getPairs(m);
+
+    // work out overall day status
+    const settled=pairs.filter(({p1,p2})=>{
+      if(m.quickEntry){const r=(m.mpResults||{})[mpKey(p1,p2)];return r&&r.winner;}
+      return mpStatus(m,p1,p2).finished;
+    }).length;
+    const inProgress=pairs.filter(({p1,p2})=>{
+      if(m.quickEntry)return false;
+      const st=mpStatus(m,p1,p2);return st.played>0&&!st.finished;
+    }).length;
+
+    let chipTxt='Not started',chipCls='done';
+    if(m.final||settled===pairs.length){chipTxt='Final';chipCls='done';}
+    else if(inProgress>0||settled>0){chipTxt='In progress';chipCls='';}
+
+    const dh=el('div','live-day-header');
+    dh.innerHTML=`${esc(m.name)}<span class="day-chip ${chipCls}">${chipTxt==='In progress'?'<span class="pulse"></span>':''}${chipTxt}</span>`;
+    dayWrap.appendChild(dh);
+
+    // group pairs into their visual groups (every 2 pairs = 1 group match)
+    // each group has 2 pairs playing together — show them as a unit
+    const groups=[];
+    for(let i=0;i<pairs.length;i+=2){
+      groups.push(pairs.slice(i,i+2));
+    }
+
+    groups.forEach((grpPairs,gi)=>{
+      grpPairs.forEach(({p1,p2},pi)=>{
+        const card=el('div','match-live-card');
+
+        // header
+        const head=el('div','mlc-head');
+        head.innerHTML=`<span class="grp">Group ${gi+1}</span><span class="fmt">${esc(m.name.split('—')[1]||'').trim()}</span>`;
+        card.appendChild(head);
+
+        // determine status
+        let statusHtml='',holesHtml='',dormieHtml='';
+        const isT1p1=TEAM1_IDS.includes(p1),isT1p2=TEAM1_IDS.includes(p2);
+
+        if(m.quickEntry){
+          const r=(m.mpResults||{})[mpKey(p1,p2)];
+          if(r&&r.winner==='halved'){
+            statusHtml=`<div class="mlc-result as">Halved</div>`;
+          }else if(r&&r.winner){
+            const winnerIsT1=TEAM1_IDS.includes(r.winner);
+            const cls=winnerIsT1?'t1win':'t2win';
+            statusHtml=`<div class="mlc-result ${cls}">⛳ ${esc(pname(r.winner))} wins${r.score?' '+esc(r.score):''}</div>`;
+          }else{
+            statusHtml=`<div class="mlc-result notstarted">Awaiting result</div>`;
+          }
+          holesHtml='<div class="mlc-holes">Quick entry</div>';
+        }else{
+          const st=mpStatus(m,p1,p2);
+          const{up,played,rem,dormie,winner,finished}=st;
+          if(played===0){
+            statusHtml=`<div class="mlc-result notstarted">Not started</div>`;
+            holesHtml=`<div class="mlc-holes">${holes(m)} holes</div>`;
+          }else if(winner==='halved'){
+            statusHtml=`<div class="mlc-result as">Halved</div>`;
+            holesHtml=`<div class="mlc-holes">Final</div>`;
+          }else if(winner){
+            const winnerIsT1=TEAM1_IDS.includes(winner);
+            const cls=winnerIsT1?'t1win':'t2win';
+            const margin=Math.abs(up);
+            statusHtml=`<div class="mlc-result ${cls}">⛳ ${esc(pname(winner))} ${margin}&${rem===0?0:rem}</div>`;
+            holesHtml=`<div class="mlc-holes">Final</div>`;
+          }else if(up===0){
+            statusHtml=`<div class="mlc-result as">All Square</div>`;
+            holesHtml=`<div class="mlc-holes"><span class="hl">${played}</span>/${holes(m)} played</div>`;
+          }else{
+            const leader=up>0?p1:p2;
+            const leaderIsT1=TEAM1_IDS.includes(leader);
+            const cls=leaderIsT1?'t1win':'t2win';
+            statusHtml=`<div class="mlc-result ${cls}">${esc(pname(leader))} ${Math.abs(up)} UP</div>`;
+            holesHtml=`<div class="mlc-holes"><span class="hl">${played}</span>/${holes(m)} played</div>`;
+            if(dormie)dormieHtml=`<div class="mlc-dormie">Dormie</div>`;
+          }
+        }
+
+        // player names with team dots
+        const p1isT1=TEAM1_IDS.includes(p1);
+        const p1dot=p1isT1?'<span class="t1-dot"></span>':'<span class="t2-dot"></span>';
+        const p2dot=TEAM1_IDS.includes(p2)?'<span class="t1-dot"></span>':'<span class="t2-dot"></span>';
+
+        const body=el('div','mlc-body');
+        body.innerHTML=`<div class="mlc-teams">
+          <div class="mlc-team">
+            <div class="mlc-name">${p1dot}${esc(pname(p1))}</div>
+          </div>
+          <div class="mlc-vs">VS</div>
+          <div class="mlc-team right">
+            <div class="mlc-name right">${esc(pname(p2))}${p2dot}</div>
+          </div>
+        </div>
+        <div class="mlc-status">
+          ${statusHtml}
+          <div style="text-align:right">${holesHtml}${dormieHtml}</div>
+        </div>`;
+        card.appendChild(body);
+        dayWrap.appendChild(card);
+      });
+    });
+    main.appendChild(dayWrap);
+  });
+
+  // Day 4 break card
+  const hasBreak=state.matches.find(m=>m.name.includes('Break'));
+  if(hasBreak){
+    const bw=el('div','live-day');
+    bw.innerHTML=`<div class="live-day-header">${esc(hasBreak.name)}<span class="day-chip break">🌴 Rest day</span></div>`;
+    main.appendChild(bw);
+  }
+
+  main.appendChild(el('div','smallnote','Updates live as scores are entered. Tap a round in Rounds to enter scores.'));
 }
 
 /* ── Board ── */
@@ -1233,98 +1409,28 @@ document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{view=b.datase
 $('#editTrip').onclick=()=>{const n=prompt('Trip name',state.tripName);if(n&&n.trim()){state.tripName=n.trim();persist();render();}};
 function seedData(){
   // ── Players ──
+  // Team 1: Christy, Ryan, Caolan, Heggzy, Paul, Baz, Monzo, Kyle
+  // Team 2: Fi, Ciaran, Carlo, McAteer, Oisin, Mark, Ferdiq, Liam
   const players=[
-    {id:'p-liam',   name:'Liam',    hcpIndex:20},
-    {id:'p-ferdiq', name:'Ferdiq',  hcpIndex:13},
-    {id:'p-mark',   name:'Mark',    hcpIndex:12},
-    {id:'p-baz',    name:'Baz',     hcpIndex:10},
-    {id:'p-oisin',  name:'Oisin',   hcpIndex:9},
-    {id:'p-heggzy', name:'Heggzy',  hcpIndex:8},
-    {id:'p-carlo',  name:'Carlo',   hcpIndex:7},
-    {id:'p-ciaran', name:'Ciaran',  hcpIndex:3},
-    {id:'p-kyle',   name:'Kyle',    hcpIndex:39},
-    {id:'p-monzo',  name:'Monzo',   hcpIndex:15},
-    {id:'p-paul',   name:'Paul',    hcpIndex:9},
-    {id:'p-mcateer',name:'McAteer', hcpIndex:7},
-    {id:'p-caolan', name:'Caolan',  hcpIndex:5},
-    {id:'p-ryan',   name:'Ryan',    hcpIndex:4},
-    {id:'p-fi',     name:'Fi',      hcpIndex:2},
     {id:'p-christy',name:'Christy', hcpIndex:1},
+    {id:'p-ryan',   name:'Ryan',    hcpIndex:4},
+    {id:'p-caolan', name:'Caolan',  hcpIndex:5},
+    {id:'p-heggzy', name:'Heggzy',  hcpIndex:8},
+    {id:'p-paul',   name:'Paul',    hcpIndex:9},
+    {id:'p-baz',    name:'Baz',     hcpIndex:10},
+    {id:'p-monzo',  name:'Monzo',   hcpIndex:15},
+    {id:'p-kyle',   name:'Kyle',    hcpIndex:39},
+    {id:'p-fi',     name:'Fi',      hcpIndex:2},
+    {id:'p-ciaran', name:'Ciaran',  hcpIndex:3},
+    {id:'p-carlo',  name:'Carlo',   hcpIndex:7},
+    {id:'p-mcateer',name:'McAteer', hcpIndex:7},
+    {id:'p-oisin',  name:'Oisin',   hcpIndex:9},
+    {id:'p-mark',   name:'Mark',    hcpIndex:12},
+    {id:'p-ferdiq', name:'Ferdiq',  hcpIndex:13},
+    {id:'p-liam',   name:'Liam',    hcpIndex:20},
   ];
 
   const all=players.map(p=>p.id);
-  function ids(...names){return names.map(n=>players.find(p=>p.name===n).id);}
-
-  // ── Rounds ──
-  // Day 1 — 2-Man Scramble
-  // Groups: Liam+Baz vs Kyle+Christy | Ferdiq+Ciaran vs Caolan+Ryan | Mark+Heggzy vs Paul+McAteer | Oisin+Carlo vs Monzo+Fi
-  const day1players=ids('Liam','Baz','Kyle','Christy','Ferdiq','Ciaran','Caolan','Ryan','Mark','Heggzy','Paul','McAteer','Oisin','Carlo','Monzo','Fi');
-  const day1pairs=[
-    {p1:'p-liam',   p2:'p-kyle'},
-    {p1:'p-baz',    p2:'p-christy'},
-    {p1:'p-ferdiq', p2:'p-caolan'},
-    {p1:'p-ciaran', p2:'p-ryan'},
-    {p1:'p-mark',   p2:'p-paul'},
-    {p1:'p-heggzy', p2:'p-mcateer'},
-    {p1:'p-oisin',  p2:'p-monzo'},
-    {p1:'p-carlo',  p2:'p-fi'},
-  ];
-
-  // Day 2 — Fourball Better Ball
-  // Carlo(4)+Ciaran(1) vs Caolan(3)+Fi(0) | Oisin(4)+Heggzy(3) vs McAteer(2)+Ryan(0)
-  // Liam(6)+Ferdiq(0) vs Kyle(23)+Monzo(2) | Mark(10)+Baz(8) vs Paul(7)+Christy(0)
-  const day2pairs=[
-    {p1:'p-carlo',  p2:'p-caolan'},
-    {p1:'p-ciaran', p2:'p-fi'},
-    {p1:'p-oisin',  p2:'p-mcateer'},
-    {p1:'p-heggzy', p2:'p-ryan'},
-    {p1:'p-liam',   p2:'p-kyle'},
-    {p1:'p-ferdiq', p2:'p-monzo'},
-    {p1:'p-mark',   p2:'p-paul'},
-    {p1:'p-baz',    p2:'p-christy'},
-  ];
-
-  // Day 3 — 4-Man Scramble (team vs team format — we record as group matches)
-  // Team D: Ferdiq/Oisin/McAteer/Ryan vs Team B: Liam/Paul/Carlo/Fi
-  // Team C: Monzo/Baz/Heggzy/Ciaran vs Team A: Kyle/Mark/Caolan/Christy
-  const day3pairs=[
-    {p1:'p-ferdiq', p2:'p-liam'},
-    {p1:'p-oisin',  p2:'p-paul'},
-    {p1:'p-mcateer',p2:'p-carlo'},
-    {p1:'p-ryan',   p2:'p-fi'},
-    {p1:'p-monzo',  p2:'p-kyle'},
-    {p1:'p-baz',    p2:'p-mark'},
-    {p1:'p-heggzy', p2:'p-caolan'},
-    {p1:'p-ciaran', p2:'p-christy'},
-  ];
-
-  // Day 4 — Fourball Better Ball
-  // Baz(4)+Carlo(1) vs Paul(3)+Caolan(0) | Liam(16)+Mark(9) vs Kyle(33)+Fi(0)
-  // Oisin(7)+Ciaran(2) vs McAteer(5)+Christy(0) | Ferdiq(8)+Heggzy(3) vs Monzo(10)+Ryan(0)
-  const day4pairs=[
-    {p1:'p-baz',    p2:'p-paul'},
-    {p1:'p-carlo',  p2:'p-caolan'},
-    {p1:'p-liam',   p2:'p-kyle'},
-    {p1:'p-mark',   p2:'p-fi'},
-    {p1:'p-oisin',  p2:'p-mcateer'},
-    {p1:'p-ciaran', p2:'p-christy'},
-    {p1:'p-ferdiq', p2:'p-monzo'},
-    {p1:'p-heggzy', p2:'p-ryan'},
-  ];
-
-  // Day 5 — Fourball Better Ball
-  // Ferdiq(6)+Heggzy(1) vs Monzo(8)+McAteer(0) | Baz(8)+Oisin(7) vs Caolan(4)+Christy(0)
-  // Mark(9)+Carlo(4) vs Ryan(2)+Fi(0) | Liam(15)+Ciaran(0) vs Kyle(32)+Paul(5)
-  const day5pairs=[
-    {p1:'p-ferdiq', p2:'p-monzo'},
-    {p1:'p-heggzy', p2:'p-mcateer'},
-    {p1:'p-baz',    p2:'p-caolan'},
-    {p1:'p-oisin',  p2:'p-christy'},
-    {p1:'p-mark',   p2:'p-ryan'},
-    {p1:'p-carlo',  p2:'p-fi'},
-    {p1:'p-liam',   p2:'p-kyle'},
-    {p1:'p-ciaran', p2:'p-paul'},
-  ];
 
   function makeRound(id,name,date,format,playerIds,pairs){
     return{id,name,date,format,course:'',holeCount:18,quickEntry:true,
@@ -1332,12 +1438,91 @@ function seedData(){
       bets:[],forfeit:{},final:false,slope:null,courseRating:null,par36:72};
   }
 
+  // Day 1 — 2v2 Fourball
+  // G1: Christy+Kyle vs Fi+Liam
+  // G2: Ryan+Monzo vs Ciaran+Ferdiq
+  // G3: Caolan+Baz vs Carlo+Mark
+  // G4: Heggzy+Paul vs McAteer+Oisin
+  const day1pairs=[
+    {p1:'p-christy',p2:'p-fi'},
+    {p1:'p-kyle',   p2:'p-liam'},
+    {p1:'p-ryan',   p2:'p-ciaran'},
+    {p1:'p-monzo',  p2:'p-ferdiq'},
+    {p1:'p-caolan', p2:'p-carlo'},
+    {p1:'p-baz',    p2:'p-mark'},
+    {p1:'p-heggzy', p2:'p-mcateer'},
+    {p1:'p-paul',   p2:'p-oisin'},
+  ];
+
+  // Day 2 — 2v2 Scramble
+  // G1: Christy+Caolan vs Fi+Ciaran
+  // G2: Ryan+Heggzy vs Carlo+McAteer
+  // G3: Paul+Baz vs Oisin+Mark
+  // G4: Monzo+Kyle vs Ferdiq+Liam
+  const day2pairs=[
+    {p1:'p-christy',p2:'p-fi'},
+    {p1:'p-caolan', p2:'p-ciaran'},
+    {p1:'p-ryan',   p2:'p-carlo'},
+    {p1:'p-heggzy', p2:'p-mcateer'},
+    {p1:'p-paul',   p2:'p-oisin'},
+    {p1:'p-baz',    p2:'p-mark'},
+    {p1:'p-monzo',  p2:'p-ferdiq'},
+    {p1:'p-kyle',   p2:'p-liam'},
+  ];
+
+  // Day 3 — 2v2 Fourball
+  // G1: Christy+Paul vs McAteer+Ferdiq
+  // G2: Ryan+Baz vs Ciaran+Liam
+  // G3: Caolan+Kyle vs Carlo+Oisin
+  // G4: Heggzy+Monzo vs Fi+Mark
+  const day3pairs=[
+    {p1:'p-christy',p2:'p-mcateer'},
+    {p1:'p-paul',   p2:'p-ferdiq'},
+    {p1:'p-ryan',   p2:'p-ciaran'},
+    {p1:'p-baz',    p2:'p-liam'},
+    {p1:'p-caolan', p2:'p-carlo'},
+    {p1:'p-kyle',   p2:'p-oisin'},
+    {p1:'p-heggzy', p2:'p-fi'},
+    {p1:'p-monzo',  p2:'p-mark'},
+  ];
+
+  // Day 4 — Break Day (no golf)
+
+  // Day 5 — 2v2 Fourball
+  // G1: Christy+Baz vs Ciaran+Carlo
+  // G2: Ryan+Paul vs Fi+Oisin
+  // G3: Caolan+Monzo vs Ferdiq+Liam
+  // G4: Heggzy+Kyle vs McAteer+Mark
+  const day5pairs=[
+    {p1:'p-christy',p2:'p-ciaran'},
+    {p1:'p-baz',    p2:'p-carlo'},
+    {p1:'p-ryan',   p2:'p-fi'},
+    {p1:'p-paul',   p2:'p-oisin'},
+    {p1:'p-caolan', p2:'p-ferdiq'},
+    {p1:'p-monzo',  p2:'p-liam'},
+    {p1:'p-heggzy', p2:'p-mcateer'},
+    {p1:'p-kyle',   p2:'p-mark'},
+  ];
+
+  // Day 6 — Singles Match (pairings TBC — placeholder, all vs all)
+  const day6pairs=[
+    {p1:'p-christy',p2:'p-fi'},
+    {p1:'p-ryan',   p2:'p-ciaran'},
+    {p1:'p-caolan', p2:'p-carlo'},
+    {p1:'p-heggzy', p2:'p-mcateer'},
+    {p1:'p-paul',   p2:'p-oisin'},
+    {p1:'p-baz',    p2:'p-mark'},
+    {p1:'p-monzo',  p2:'p-ferdiq'},
+    {p1:'p-kyle',   p2:'p-liam'},
+  ];
+
   const matches=[
-    makeRound('r1','Day 1 — 2-Man Scramble','Day 1','matchplay',day1players,day1pairs),
-    makeRound('r2','Day 2 — Fourball Better Ball','Day 2','matchplay',all,day2pairs),
-    makeRound('r3','Day 3 — 4-Man Scramble','Day 3','matchplay',all,day3pairs),
-    makeRound('r4','Day 4 — Fourball Better Ball','Day 4','matchplay',all,day4pairs),
-    makeRound('r5','Day 5 — Fourball Better Ball','Day 5','matchplay',all,day5pairs),
+    makeRound('r1','Day 1 — 2v2 Fourball',     'Day 1','matchplay',all,day1pairs),
+    makeRound('r2','Day 2 — 2v2 Scramble',      'Day 2','matchplay',all,day2pairs),
+    makeRound('r3','Day 3 — 2v2 Fourball',      'Day 3','matchplay',all,day3pairs),
+    makeRound('r4','Day 4 — Break Day 🌴',      'Day 4','matchplay',[],[]),
+    makeRound('r5','Day 5 — 2v2 Fourball',      'Day 5','matchplay',all,day5pairs),
+    makeRound('r6','Day 6 — Singles Match',     'Day 6','matchplay',all,day6pairs),
   ];
 
   return{tripName:'Turkey Golf Trip 2026',players,matches};
