@@ -288,9 +288,81 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 .hcp-preview .hp-row .hp-ch{font-family:'Bebas Neue';font-size:20px;color:var(--gold);letter-spacing:.03em;}
 .hcp-preview .hp-row .hp-ch small{font-family:'Inter';font-size:10px;color:#9fc7b1;letter-spacing:.1em;margin-left:3px;}
 .warn{background:rgba(200,160,42,.12);border:1.2px solid rgba(200,160,42,.35);border-radius:10px;padding:10px 12px;font-size:12px;color:#7a5e0d;margin-top:8px;line-height:1.45;}
+
+/* ═══════════ SPLASH SCREEN ═══════════ */
+#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;background:#061a0e;transition:opacity .7s ease,transform .7s ease;}
+#splash.gone{opacity:0;transform:scale(1.04);pointer-events:none;}
+.splash-bg{position:absolute;inset:0;overflow:hidden;}
+.sky{position:absolute;inset:0;background:linear-gradient(180deg,#0a1628 0%,#0d2340 22%,#1a4a6e 48%,#c97c3a 70%,#e8924a 80%,#f4a94e 87%,#7ac4b0 93%,#4aa898 100%);}
+.splash-sun{position:absolute;top:28%;left:50%;transform:translateX(-50%);width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,#fff9e0 0%,#fde08a 40%,#f4a94e 70%,transparent 100%);box-shadow:0 0 60px 30px rgba(244,169,78,.35),0 0 120px 60px rgba(244,169,78,.15);animation:sunrise 3s ease-out forwards;}
+@keyframes sunrise{from{top:42%;opacity:0;}to{top:28%;opacity:1;}}
+.splash-mountains{position:absolute;bottom:38%;left:0;right:0;height:120px;background:linear-gradient(180deg,transparent 0%,#0d2e1a 60%,#0a2415 100%);clip-path:polygon(0 100%,0 60%,8% 40%,15% 55%,22% 30%,30% 50%,38% 20%,46% 45%,54% 25%,62% 48%,70% 18%,78% 42%,86% 28%,93% 45%,100% 32%,100% 100%);}
+.splash-pines{position:absolute;bottom:22%;left:0;right:0;height:160px;}
+.splash-pines svg{width:100%;height:100%;}
+.splash-fairway{position:absolute;bottom:0;left:0;right:0;height:26%;background:linear-gradient(180deg,#0e4d27 0%,#0d5c2e 30%,#0a4820 60%,#083818 100%);}
+.splash-pin{position:absolute;bottom:26%;right:28%;display:flex;flex-direction:column;align-items:center;animation:sway 2s ease-in-out infinite alternate;}
+@keyframes sway{from{transform:rotate(-1deg);}to{transform:rotate(1deg);}}
+.splash-pin .stick{width:2px;height:48px;background:linear-gradient(180deg,#d4af37,#a08020);border-radius:1px;}
+.splash-pin .flag{font-size:18px;margin-bottom:-2px;}
+.splash-river{position:absolute;bottom:24%;left:5%;right:5%;height:8px;border-radius:999px;background:linear-gradient(90deg,transparent,rgba(122,196,176,.4) 20%,rgba(74,168,152,.6) 50%,rgba(122,196,176,.4) 80%,transparent);animation:shimmer 2.5s ease-in-out infinite alternate;}
+@keyframes shimmer{from{opacity:.5;}to{opacity:1;}}
+.splash-content{position:relative;z-index:2;width:100%;max-width:540px;padding:0 28px 52px;text-align:center;display:flex;flex-direction:column;align-items:center;}
+.splash-eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.6);font-weight:600;margin-bottom:18px;}
+.splash-logo{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:6px;}
+.splash-icon{font-size:48px;filter:drop-shadow(0 4px 16px rgba(200,160,42,.8));animation:bob 2s ease-in-out infinite alternate;}
+@keyframes bob{from{transform:translateY(0);}to{transform:translateY(-6px);}}
+.splash-title{font-family:'Bebas Neue',sans-serif;font-size:72px;letter-spacing:.06em;line-height:.9;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.6),0 0 60px rgba(200,160,42,.3);}
+.splash-subtitle{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:.12em;color:var(--gold);margin-bottom:4px;text-shadow:0 2px 12px rgba(200,160,42,.5);}
+.splash-players{font-size:13px;color:rgba(255,255,255,.7);letter-spacing:.08em;text-transform:uppercase;font-weight:600;margin-bottom:4px;}
+.splash-courses{font-size:11.5px;color:rgba(255,255,255,.45);letter-spacing:.06em;margin-bottom:32px;font-style:italic;}
+.splash-btn{background:linear-gradient(135deg,var(--gold),#e8b830);color:#1a1200;font-weight:800;font-size:17px;padding:16px 40px;border-radius:50px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 32px rgba(200,160,42,.45),0 2px 8px rgba(0,0,0,.3);letter-spacing:.04em;transition:transform .15s,box-shadow .15s;border:none;cursor:pointer;font-family:'Inter',sans-serif;}
+.splash-btn:active{transform:scale(.97);}
+.splash-arrow{font-size:20px;}
+.splash-hint{margin-top:16px;font-size:11px;color:rgba(255,255,255,.3);letter-spacing:.08em;text-transform:uppercase;}
+/* ═══════════ END SPLASH ═══════════ */
 </style>
 </head>
 <body>
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-bg">
+    <div class="sky"></div>
+    <div class="splash-sun"></div>
+    <div class="splash-mountains"></div>
+    <div class="splash-pines">
+      <svg viewBox="0 0 400 160" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="30,160 55,80 80,160" fill="#0a3d1f"/>
+        <polygon points="50,160 80,60 110,160" fill="#0d4d27"/>
+        <polygon points="80,160 115,40 150,160" fill="#0a3d1f"/>
+        <polygon points="110,160 140,70 170,160" fill="#0c4724"/>
+        <polygon points="140,160 175,50 210,160" fill="#0a3d1f"/>
+        <polygon points="170,160 210,30 250,160" fill="#0e5a2e"/>
+        <polygon points="210,160 245,55 280,160" fill="#0a3d1f"/>
+        <polygon points="245,160 275,45 305,160" fill="#0c4724"/>
+        <polygon points="275,160 310,65 345,160" fill="#0a3d1f"/>
+        <polygon points="310,160 345,35 380,160" fill="#0d4d27"/>
+        <polygon points="345,160 375,75 400,160" fill="#0a3d1f"/>
+        <rect x="0" y="140" width="400" height="20" fill="#0a3318"/>
+      </svg>
+    </div>
+    <div class="splash-fairway"></div>
+    <div class="splash-pin"><div class="flag">⛳</div><div class="stick"></div></div>
+    <div class="splash-river"></div>
+  </div>
+  <div class="splash-content">
+    <div class="splash-eyebrow">Titanic Deluxe Golf Belek · Antalya 🇹🇷</div>
+    <div class="splash-logo">
+      <div class="splash-icon">⛳</div>
+      <div class="splash-title">Clubhouse</div>
+    </div>
+    <div class="splash-subtitle">Turkey Golf Trip 2026</div>
+    <div class="splash-players">16 players · 6 days · Belek's finest courses</div>
+    <div class="splash-courses">Montgomerie · National · Cullinan Links · Titanic Golf</div>
+    <button class="splash-btn" id="splashEnter"><span>Enter the Clubhouse</span><span class="splash-arrow">→</span></button>
+    <div class="splash-hint">Add to Home Screen for the full app experience</div>
+  </div>
+</div>
+<!-- END SPLASH -->
 <div class="app">
   <div class="head">
     <div>
@@ -1406,6 +1478,13 @@ function emptyState(big,sub,btn,fn){
   if(btn){const b=el('button','btn gold',btn);b.style.marginTop='14px';b.onclick=fn;e.appendChild(b);}return e;
 }
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{view=b.dataset.view;currentMatch=null;render();});
+
+// Splash dismiss
+document.getElementById('splashEnter').onclick=()=>{
+  const s=document.getElementById('splash');
+  s.classList.add('gone');
+  setTimeout(()=>{s.style.display='none';},750);
+};
 $('#editTrip').onclick=()=>{const n=prompt('Trip name',state.tripName);if(n&&n.trim()){state.tripName=n.trim();persist();render();}};
 function seedData(){
   // ── Players ──
