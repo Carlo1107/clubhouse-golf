@@ -1512,7 +1512,7 @@ function seedData(){
   const all=players.map(p=>p.id);
 
   function makeRound(id,name,date,format,playerIds,pairs){
-    return{id,name,date,format,course:'',holeCount:18,quickEntry:true,
+    return{id,name,date,format,course:'',holeCount:18,quickEntry:false,
       playerIds,pairs,mpResults:{},scores:{},hcp:{},quick:{},par:null,
       bets:[],forfeit:{},final:false,slope:null,courseRating:null,par36:72};
   }
@@ -1616,6 +1616,12 @@ get(dbRef).then(snapshot=>{
   if(data&&data.players&&data.players.length>0){
     state=data;
     memFallback=data;
+    // Migration: flip all rounds to hole-by-hole mode
+    let changed=false;
+    (state.matches||[]).forEach(m=>{
+      if(m.quickEntry===true){m.quickEntry=false;changed=true;}
+    });
+    if(changed)persist();
   }else{
     state=seedData();
     persist();
